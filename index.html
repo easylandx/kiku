@@ -3,6 +3,24 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#0d0d11" />
+  <link rel="manifest" href="kiku.webmanifest" />
+  <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png" />
+  <link rel="apple-touch-icon" href="apple-touch-icon.png" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="KIKU" />
+  <meta name="description" content="KIKU — stream music and earn demo credits while you listen." />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="KIKU — Get Paid to Listen" />
+  <meta property="og:description" content="Stream music and earn demo credits while you listen." />
+  <meta property="og:url" content="https://easylandx.github.io/kiku/" />
+  <meta property="og:image" content="https://easylandx.github.io/kiku/og.png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:image" content="https://easylandx.github.io/kiku/og.png" />
   <title>KIKU — GET PAID TO LISTEN</title>
   <script src="ads.js"></script>
   <style>
@@ -1696,6 +1714,7 @@
       }
     })();
     renderAds();
+    if ("serviceWorker" in navigator) addEventListener("load", () => navigator.serviceWorker.register("kiku-sw.js").catch(() => {}));
   </script>
 </body>
 </html>
