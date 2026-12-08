@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="theme-color" content="#0d0d11" />
+  <meta name="theme-color" content="#0E3B5C" />
   <link rel="manifest" href="kiku.webmanifest" />
   <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png" />
   <link rel="apple-touch-icon" href="apple-touch-icon.png" />
@@ -25,18 +25,18 @@
   <script src="ads.js"></script>
   <style>
     :root {
-      --bg-base: #09090b;
-      --bg-elevated: #121216;
-      --bg-card: #18181f;
-      --bg-card-hover: #22222c;
-      --border: #272732;
-      --text-main: #f4f4f6;
-      --text-muted: #9ca3af;
+      --bg-base: #0A1E33;
+      --bg-elevated: #0F2A44;
+      --bg-card: #12314F;
+      --bg-card-hover: #1A4266;
+      --border: #2B5A7E;
+      --text-main: #F4FBF8;
+      --text-muted: #A9C3DA;
       --green: #1ed760;
       --green-dim: rgba(30, 215, 96, 0.14);
       --yellow-neon: #faff00;
       --yellow-glow: rgba(250, 255, 0, 0.45);
-      --gold: #fbbf24;
+      --gold: #E5C158;
       --purple: #a855f7;
     }
 
@@ -99,7 +99,7 @@
     }
     .search-wrap input {
       width: 100%;
-      background: #1c1c24;
+      background: #0E2740;
       border: 1px solid var(--border);
       color: var(--text-main);
       padding: 10px 40px 10px 16px;
@@ -188,7 +188,7 @@
       height: 38px;
       border-radius: 50%;
       background: var(--yellow-neon);
-      color: #09090b;
+      color: #0A1E33;
       border: 2px solid #ffffff;
       font-weight: 900;
       font-size: 1.25rem;
@@ -255,8 +255,8 @@
       font-size: 0.65rem;
       padding: 2px 6px;
       border-radius: 4px;
-      background: #1f2937;
-      color: #d1d5db;
+      background: #173A5A;
+      color: #DCE9F2;
     }
 
     .patron-box {
@@ -336,7 +336,7 @@
       grid-template-columns: minmax(145px, 0.30fr) minmax(0, 1fr);
       align-items: stretch;
       min-height: 142px;
-      border-color: rgba(251, 191, 36, 0.35);
+      border-color: rgba(229, 193, 88, 0.35);
       background: linear-gradient(110deg, #171923, #151d19);
     }
     .sponsored-banner .ad-img {
@@ -380,7 +380,7 @@
     .ad-card:hover { border-color: var(--gold); transform: translateY(-2px); }
     .ad-img {
       height: 112px;
-      background: #1f222d center/cover no-repeat;
+      background: #12314F center/cover no-repeat;
       position: relative;
     }
     .ad-image-credit {
@@ -392,7 +392,7 @@
       text-overflow: ellipsis;
       white-space: nowrap;
       color: #fff;
-      background: rgba(9, 9, 11, 0.78);
+      background: rgba(10, 30, 51, 0.78);
       border: 1px solid rgba(255,255,255,0.2);
       border-radius: 5px;
       padding: 3px 6px;
@@ -404,13 +404,13 @@
       position: absolute;
       top: 8px;
       left: 8px;
-      background: rgba(9, 9, 11, 0.82);
+      background: rgba(10, 30, 51, 0.82);
       color: var(--gold);
       font-size: 0.68rem;
       font-weight: 700;
       padding: 3px 8px;
       border-radius: 999px;
-      border: 1px solid rgba(251, 191, 36, 0.4);
+      border: 1px solid rgba(229, 193, 88, 0.4);
     }
     .ad-body {
       padding: 12px;
@@ -434,8 +434,8 @@
       cursor: pointer;
     }
     .ad-cta.claimed {
-      background: #1f2937;
-      border-color: #374151;
+      background: #173A5A;
+      border-color: #2B5A7E;
       color: var(--text-muted);
       cursor: default;
     }
@@ -465,7 +465,7 @@
       aspect-ratio: 1 / 1;
       border-radius: 8px;
       overflow: hidden;
-      background: #23232e;
+      background: #12314F;
     }
     .cover-wrap img { width: 100%; height: 100%; object-fit: cover; display: block; }
     .play-fab {
@@ -488,7 +488,7 @@
       position: absolute;
       top: 8px;
       left: 8px;
-      background: rgba(9, 9, 11, 0.85);
+      background: rgba(10, 30, 51, 0.85);
       color: var(--green);
       font-family: ui-monospace, monospace;
       font-size: 0.7rem;
@@ -597,15 +597,15 @@
       font-size: 0.8rem;
       line-height: 1.35;
     }
-    .msg.ai { border-left: 3px solid var(--purple); background: #181524; }
-    .msg.me { border-left: 3px solid var(--green); background: #132019; }
+    .msg.ai { border-left: 3px solid var(--purple); background: #2A1A55; }
+    .msg.me { border-left: 3px solid var(--green); background: #0B3A2E; }
     .msg-author {
       font-weight: 700;
       font-size: 0.73rem;
       margin-bottom: 3px;
       display: flex;
       justify-content: space-between;
-      color: #d1d5db;
+      color: #DCE9F2;
     }
     .msg.ai .msg-author { color: #d8b4fe; }
     .msg.me .msg-author { color: var(--green); }
@@ -669,7 +669,7 @@
       height: 54px;
       border-radius: 8px;
       object-fit: cover;
-      background: #1f1f28;
+      background: #12314F;
     }
     .now-info { min-width: 0; }
     .now-title { font-weight: 700; font-size: 0.9rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -698,7 +698,7 @@
       height: 38px;
       border-radius: 50%;
       background: var(--text-main);
-      color: #09090b;
+      color: #0A1E33;
       font-weight: 900;
       display: grid;
       place-items: center;
@@ -716,7 +716,7 @@
     .progress-bar {
       flex: 1;
       height: 5px;
-      background: #272732;
+      background: #2B5A7E;
       border-radius: 999px;
       overflow: hidden;
       cursor: pointer;
@@ -756,7 +756,7 @@
     }
     .modal-backdrop.open { display: grid; }
     .modal {
-      background: #14141b;
+      background: #0F2A44;
       border: 1px solid var(--border);
       border-radius: 16px;
       width: 100%;
@@ -771,7 +771,7 @@
       position: absolute;
       top: 16px;
       right: 16px;
-      background: #23232f;
+      background: #1A4266;
       border: none;
       color: var(--text-main);
       width: 30px;
@@ -781,11 +781,11 @@
       font-weight: 700;
     }
     .modal h2 { margin-bottom: 10px; font-size: 1.25rem; }
-    .modal p, .modal li { color: #d1d5db; font-size: 0.88rem; line-height: 1.5; }
+    .modal p, .modal li { color: #DCE9F2; font-size: 0.88rem; line-height: 1.5; }
     .field { margin-top: 14px; display: flex; flex-direction: column; gap: 6px; }
     .field label { font-size: 0.78rem; color: var(--text-muted); font-weight: 600; }
     .field input, .field select {
-      background: #1d1d26;
+      background: #0E2740;
       border: 1px solid var(--border);
       color: var(--text-main);
       padding: 10px 12px;
@@ -799,7 +799,7 @@
       margin-top: 12px;
     }
     .method-tab {
-      background: #1c1c25;
+      background: #0E2740;
       border: 1px solid var(--border);
       color: var(--text-muted);
       padding: 9px 6px;
@@ -918,6 +918,56 @@
       aside.chat-sidebar .chat-form { position: relative !important; }
       aside.chat-sidebar .chat-feed { min-height: 0; }
     }
+
+    /* KIKU icon palette: emerald → navy → indigo field, chrysanthemum petals (green, neon yellow, pink, purple), vinyl + gold ring */
+    :root { --petals: linear-gradient(90deg, #1ED760, #FAFF00 35%, #FF4FA3 68%, #A855F7); --pink: #FF4FA3; --gold-ring: #D4AF37; }
+    body { background: linear-gradient(160deg, #064E3B 0%, #0E3B5C 50%, #4C1D95 100%); }
+    header { background: linear-gradient(90deg, rgba(4, 46, 36, 0.92), rgba(12, 46, 74, 0.9) 60%, rgba(52, 22, 110, 0.9)); border-bottom: 2px solid transparent; border-image: var(--petals) 1; height: 70px; }
+    .brand { gap: 12px; }
+    .brand .mk { display: block; width: 48px; height: 48px; border-radius: 12px; box-shadow: 0 0 0 2px var(--gold-ring), 0 4px 16px rgba(255, 79, 163, 0.35); }
+    .brand span.jp { font-size: 0.82rem; font-weight: 800; letter-spacing: 0.06em; background: var(--petals); -webkit-background-clip: text; background-clip: text; color: transparent; }
+    aside.nav-sidebar { background: rgba(4, 40, 34, 0.55); border-right-color: rgba(43, 90, 126, 0.7); }
+    aside.chat-sidebar { background: rgba(32, 16, 74, 0.5); border-left-color: rgba(43, 90, 126, 0.7); }
+    main.feed { background: transparent; }
+    .nav-btn:hover, .nav-btn.active { background: rgba(255, 255, 255, 0.08); }
+    .nav-btn.active { border-left: 3px solid transparent; border-image: var(--petals) 1; }
+    .tag-source { background: rgba(168, 85, 247, 0.22); color: #E9D5FF; }
+    .patron-box { background: rgba(10, 30, 51, 0.6); border-color: rgba(212, 175, 55, 0.55); }
+    .hero-banner { background: linear-gradient(120deg, rgba(6, 78, 59, 0.85), rgba(14, 59, 92, 0.85) 55%, rgba(76, 29, 149, 0.85)); border-color: rgba(212, 175, 55, 0.6); }
+    .track-card, .ad-card { background: rgba(12, 38, 64, 0.78); border-color: rgba(43, 90, 126, 0.8); }
+    .track-card:hover { background: rgba(26, 66, 102, 0.85); border-color: var(--gold-ring); }
+    .track-card.playing { border-color: var(--pink); box-shadow: 0 0 0 1px var(--pink), 0 0 18px rgba(255, 79, 163, 0.35); }
+    .cover-wrap { box-shadow: 0 0 0 2px rgba(212, 175, 55, 0.35); }
+    .play-fab { background: var(--petals); }
+    .sponsored-banner .ad-card { background: linear-gradient(110deg, rgba(12, 38, 64, 0.85), rgba(42, 26, 85, 0.85)); border-color: rgba(212, 175, 55, 0.55); }
+    .msg { background: rgba(12, 38, 64, 0.75); }
+    .msg.peer { border-left: 3px solid var(--pink); }
+    .msg.ai { background: rgba(42, 26, 85, 0.8); }
+    .msg.me { background: rgba(11, 58, 46, 0.85); }
+    aside.chat-sidebar .chat-form { background: rgba(20, 12, 52, 0.75); }
+    footer.player-bar { background: #08182C; border-top: 2px solid transparent; border-image: var(--petals) 1; }
+    .ctrl-btn.main-play { background: var(--petals); }
+    .progress-fill { background: var(--petals); }
+    .user-avatar { background: linear-gradient(135deg, #FAFF00, #FF4FA3); }
+    .modal { background: #0F2A44; border-color: rgba(212, 175, 55, 0.5); }
+    .btn-primary-full, .chat-form button { background: var(--petals); }
+
+    .sponsored-banner .ad-card:not(:has(.ad-img)) { display: block; min-height: 0; }
+    @media (max-width: 980px) {
+      body { height: auto; min-height: 100vh; overflow: auto; padding-bottom: 92px; }
+      header { height: auto; flex-wrap: wrap; padding: 10px 14px; row-gap: 10px; position: sticky; top: 0; }
+      .brand .mk { width: 42px; height: 42px; }
+      .search-wrap { order: 3; flex: 1 1 100%; max-width: none; }
+      .header-actions { gap: 8px; margin-left: auto; }
+      .wallet-pill { padding: 5px 10px; gap: 8px; }
+      .wallet-rate { display: none; }
+      .user-chip span { display: none; }
+      .user-chip { padding: 4px; }
+      .workspace { display: block; overflow: visible; }
+      main.feed { overflow: visible; }
+      aside.chat-sidebar { height: 420px; margin: 0 14px 16px; border: 1px solid rgba(43, 90, 126, 0.8); border-radius: 14px; }
+    }
+    @media (max-width: 520px) { .brand span.jp { display: none; } .section-head { flex-direction: column; align-items: flex-start; gap: 6px; } .now-artist { display: none; } }
 </style>
 </head>
 <body>
@@ -925,8 +975,8 @@
   <!-- TOP HEADER -->
   <header>
     <div class="brand">
-      <div class="brand-badge" aria-hidden="true">♪</div>
-      <div>KIKU <span class="jp">GET PAID TO LISTEN</span></div>
+      <img class="mk" src="icon-192.png" alt="KIKU" width="48" height="48" />
+      <span class="jp">GET PAID TO LISTEN</span>
     </div>
 
     <div class="search-wrap">
