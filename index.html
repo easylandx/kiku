@@ -1389,25 +1389,32 @@
           if (ad.image && /^https:\/\/[^"'()\\s]+$/i.test(ad.image)) {
             image.style.backgroundImage = `url("${ad.image}")`;
           }
-          const tier = document.createElement("span");
-          tier.className = "ad-tier";
-          tier.textContent = ad.tier || "SPONSORED";
-          image.appendChild(tier);
+          const cleanBannerText = value => String(value || "")
+            .replace(/\bDemo\s+concept\b/ig, "")
+            .replace(/\s{2,}/g, " ")
+            .trim();
+          const tierText = cleanBannerText(ad.tier || "SPONSORED");
+          if (tierText) {
+            const tier = document.createElement("span");
+            tier.className = "ad-tier";
+            tier.textContent = tierText;
+            image.appendChild(tier);
+          }
 
           const body = document.createElement("div");
           body.className = "ad-body";
           const sponsor = document.createElement("div");
           sponsor.className = "ad-sponsor";
-          sponsor.textContent = ad.sponsor || "KIKU SPONSOR";
+          sponsor.textContent = cleanBannerText(ad.sponsor || "KIKU SPONSOR");
           const headline = document.createElement("div");
           headline.className = "ad-title";
-          headline.textContent = ad.headline || "Discover something new";
+          headline.textContent = cleanBannerText(ad.headline || "Discover something new");
           const copy = document.createElement("div");
           copy.className = "ad-copy";
-          copy.textContent = ad.tagline || "A sponsor concept for the KIKU listening experience.";
+          copy.textContent = cleanBannerText(ad.tagline || "A sponsor message for the KIKU listening experience.");
           const cta = document.createElement("div");
           cta.className = "ad-cta";
-          cta.textContent = ad.cta || "Explore";
+          cta.textContent = cleanBannerText(ad.cta || "Explore");
           body.append(sponsor, headline, copy, cta);
           el.append(image, body);
           grid.appendChild(el);
