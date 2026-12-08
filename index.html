@@ -308,20 +308,48 @@
     /* SPONSORED ADS GRID (WIKIMEDIA + POLLINATIONS) */
     .ads-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      grid-template-columns: minmax(0, 1fr);
       gap: 14px;
       margin-bottom: 24px;
     }
+    /* One full-width horizontal sponsor banner above the music cards. */
     .sponsored-banner .ad-card {
       display: grid;
-      grid-template-columns: minmax(120px, 0.8fr) minmax(0, 1.2fr);
-      min-height: 190px;
+      grid-template-columns: minmax(145px, 0.30fr) minmax(0, 1fr);
+      align-items: stretch;
+      min-height: 142px;
       border-color: rgba(251, 191, 36, 0.35);
       background: linear-gradient(110deg, #171923, #151d19);
     }
-    .sponsored-banner .ad-img { height: 100%; min-height: 190px; }
-    .sponsored-banner .ad-body { padding: 18px 20px; }
-    .sponsored-banner .ad-title { font-size: 1.2rem; }
+    .sponsored-banner .ad-img {
+      height: 100%;
+      min-height: 142px;
+    }
+    .sponsored-banner .ad-body {
+      padding: 16px 20px;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      grid-template-rows: auto auto 1fr;
+      align-items: center;
+      column-gap: 18px;
+      row-gap: 5px;
+    }
+    .sponsored-banner .ad-sponsor { grid-column: 1; }
+    .sponsored-banner .ad-title {
+      grid-column: 1;
+      font-size: 1.15rem;
+    }
+    .sponsored-banner .ad-copy {
+      grid-column: 1;
+      grid-row: 3;
+    }
+    .sponsored-banner .ad-cta {
+      grid-column: 2;
+      grid-row: 1 / span 3;
+      align-self: center;
+      min-width: 130px;
+      text-align: center;
+    }
     .ad-card {
       background: var(--bg-card);
       border: 1px solid var(--border);
@@ -783,9 +811,23 @@
       .chat-feed { padding-bottom: 88px; }
       main.feed { overflow: visible; padding: 16px 14px 28px; }
       .sponsored-banner .ad-card {
-        grid-template-columns: 1fr;
+        grid-template-columns: 112px minmax(0, 1fr);
+        min-height: 124px;
       }
-      .sponsored-banner .ad-img { min-height: 145px; }
+      .sponsored-banner .ad-img { min-height: 124px; }
+      .sponsored-banner .ad-body {
+        padding: 12px;
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 5px;
+      }
+      .sponsored-banner .ad-title { font-size: 1rem; }
+      .sponsored-banner .ad-cta {
+        align-self: flex-start;
+        min-width: 0;
+        margin-top: 4px;
+      }
       footer.player-bar { grid-template-columns: 1fr 1fr; }
       .earn-meter { display: none; }
     }
@@ -1337,7 +1379,7 @@
       const grid = $("adsGrid");
       grid.innerHTML = `<div style="color:var(--text-muted);font-size:.85rem;padding:16px;">Loading sponsor concepts…</div>`;
       try {
-        const ads = await window.KikuAds.loadAds(state.workerUrl, context, 4);
+        const ads = (await window.KikuAds.loadAds(state.workerUrl, context, 1)).slice(0, 1);
         grid.innerHTML = "";
         ads.forEach(ad => {
           const el = document.createElement("article");
