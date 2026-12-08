@@ -1,0 +1,2155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#0E3B5C" />
+  <link rel="manifest" href="kiku.webmanifest" />
+  <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png" />
+  <link rel="apple-touch-icon" href="apple-touch-icon.png" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="KIKU" />
+  <meta name="description" content="KIKU — stream music and earn demo credits while you listen." />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="KIKU — Get Paid to Listen" />
+  <meta property="og:description" content="Stream music and earn demo credits while you listen." />
+  <meta property="og:url" content="https://easylandx.github.io/kiku/" />
+  <meta property="og:image" content="https://easylandx.github.io/kiku/og.png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:image" content="https://easylandx.github.io/kiku/og.png" />
+  <title>KIKU — GET PAID TO LISTEN</title>
+  <script src="ads.js"></script>
+  <style>
+    :root {
+      --bg-base: #0A1E33;
+      --bg-elevated: #0F2A44;
+      --bg-card: #12314F;
+      --bg-card-hover: #1A4266;
+      --border: #2B5A7E;
+      --text-main: #F4FBF8;
+      --text-muted: #A9C3DA;
+      --green: #1ed760;
+      --green-dim: rgba(30, 215, 96, 0.14);
+      --yellow-neon: #faff00;
+      --yellow-glow: rgba(250, 255, 0, 0.45);
+      --gold: #E5C158;
+      --purple: #a855f7;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background: var(--bg-base);
+      color: var(--text-main);
+      height: 100vh;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* TOP BAR */
+    header {
+      height: 64px;
+      background: #0d0d11;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 20px;
+      gap: 16px;
+      z-index: 20;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 800;
+      font-size: 1.25rem;
+      letter-spacing: 0.04em;
+      white-space: nowrap;
+    }
+    .brand-badge {
+      background: var(--green);
+      color: #050505;
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      font-weight: 900;
+      font-size: 0.95rem;
+    }
+    .brand span.jp {
+      font-size: 0.8rem;
+      color: var(--green);
+      font-weight: 600;
+    }
+
+    /* SEARCH BOX */
+    .search-wrap {
+      flex: 1;
+      max-width: 460px;
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+    .search-wrap input {
+      width: 100%;
+      background: #0E2740;
+      border: 1px solid var(--border);
+      color: var(--text-main);
+      padding: 10px 40px 10px 16px;
+      border-radius: 999px;
+      font-size: 0.9rem;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+    .search-wrap input:focus { border-color: var(--green); }
+    .search-wrap button {
+      position: absolute;
+      right: 10px;
+      background: none;
+      border: none;
+      color: var(--text-muted);
+      cursor: pointer;
+      font-size: 1rem;
+    }
+
+    /* HEADER RIGHT CONTROLS */
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .wallet-pill {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: var(--green-dim);
+      border: 1px solid rgba(30, 215, 96, 0.45);
+      padding: 6px 14px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: transform 0.15s;
+    }
+    .wallet-pill:hover { transform: translateY(-1px); }
+    .wallet-amount {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-weight: 800;
+      font-size: 1rem;
+      color: var(--green);
+    }
+    .wallet-rate {
+      font-size: 0.72rem;
+      color: #a7f3d0;
+    }
+    .btn-redeem {
+      background: var(--green);
+      color: #050505;
+      border: none;
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-weight: 700;
+      font-size: 0.78rem;
+      cursor: pointer;
+    }
+
+    .user-chip {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      padding: 5px 12px 5px 6px;
+      border-radius: 999px;
+      cursor: pointer;
+      font-size: 0.85rem;
+      font-weight: 600;
+    }
+    .user-avatar {
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--green), #059669);
+      color: #000;
+      font-weight: 800;
+      display: grid;
+      place-items: center;
+      font-size: 0.78rem;
+    }
+
+    /* NEON YELLOW SIGN-ONLY HELP BUTTON (TOP RIGHT) */
+    .help-neon-btn {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      background: var(--yellow-neon);
+      color: #0A1E33;
+      border: 2px solid #ffffff;
+      font-weight: 900;
+      font-size: 1.25rem;
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      box-shadow: 0 0 14px var(--yellow-glow), 0 0 28px rgba(250, 255, 0, 0.25);
+      transition: transform 0.15s, box-shadow 0.2s;
+      flex-shrink: 0;
+    }
+    .help-neon-btn:hover {
+      transform: scale(1.08);
+      box-shadow: 0 0 20px var(--yellow-neon);
+    }
+
+    /* LANGUAGE TOGGLE (SVG FLAGS ONLY) */
+    .lang-toggle {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      padding: 4px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      background: rgba(255, 255, 255, 0.08);
+      cursor: pointer;
+      flex-shrink: 0;
+      color: inherit;
+      font: inherit;
+    }
+    .lang-toggle .flag {
+      width: 30px;
+      height: 22px;
+      border-radius: 11px;
+      overflow: hidden;
+      display: grid;
+      place-items: center;
+      opacity: 0.38;
+      filter: grayscale(0.55);
+      transition: opacity 0.18s, filter 0.18s, box-shadow 0.18s, transform 0.18s;
+    }
+    .lang-toggle .flag svg { width: 100%; height: 100%; display: block; }
+    .lang-toggle .flag.on {
+      opacity: 1;
+      filter: none;
+      box-shadow: 0 0 0 2px var(--yellow-neon), 0 0 10px var(--yellow-glow);
+      transform: scale(1.05);
+    }
+    .lang-toggle:hover { border-color: var(--yellow-neon); }
+    .lang-toggle:focus-visible { outline: 2px solid var(--yellow-neon); outline-offset: 2px; }
+
+    /* WORKSPACE LAYOUT */
+    .workspace {
+      flex: 1;
+      display: grid;
+      grid-template-columns: 230px 1fr 310px;
+      overflow: hidden;
+    }
+
+    /* LEFT SIDEBAR */
+    aside.nav-sidebar {
+      background: #0c0c10;
+      border-right: 1px solid var(--border);
+      padding: 18px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+      overflow-y: auto;
+    }
+    .nav-group-title {
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--text-muted);
+      padding: 0 10px;
+      margin-bottom: 6px;
+    }
+    .nav-btn {
+      width: 100%;
+      text-align: left;
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      padding: 10px 12px;
+      border-radius: 8px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      transition: background 0.15s, color 0.15s;
+    }
+    .nav-btn:hover, .nav-btn.active {
+      background: var(--bg-card);
+      color: var(--text-main);
+    }
+    .nav-btn.active { border-left: 3px solid var(--green); }
+    .tag-source {
+      font-size: 0.65rem;
+      padding: 2px 6px;
+      border-radius: 4px;
+      background: #173A5A;
+      color: #DCE9F2;
+    }
+
+    .patron-box {
+      margin-top: auto;
+      background: linear-gradient(160deg, #161822, #101412);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      font-size: 0.78rem;
+    }
+    .patron-box h4 {
+      color: var(--gold);
+      margin-bottom: 6px;
+      font-size: 0.8rem;
+    }
+    .patron-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      color: var(--text-muted);
+      font-size: 0.74rem;
+    }
+    .patron-list li span { color: var(--green); font-weight: 700; }
+
+    /* MAIN FEED */
+    main.feed {
+      overflow-y: auto;
+      padding: 22px 26px 110px;
+      background: radial-gradient(circle at top left, #17231c 0%, var(--bg-base) 42%);
+    }
+
+    .hero-banner {
+      background: linear-gradient(120deg, #14291d 0%, #15151e 65%, #1d1626 100%);
+      border: 1px solid rgba(30, 215, 96, 0.3);
+      border-radius: 16px;
+      padding: 22px 24px;
+      margin-bottom: 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 20px;
+      flex-wrap: wrap;
+    }
+    .hero-banner h1 { font-size: 1.5rem; margin-bottom: 6px; }
+    .hero-banner p { color: var(--text-muted); font-size: 0.9rem; max-width: 540px; }
+    .multiplier-badge {
+      background: rgba(250, 255, 0, 0.12);
+      border: 1px solid var(--yellow-neon);
+      color: var(--yellow-neon);
+      padding: 8px 14px;
+      border-radius: 12px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      text-align: center;
+    }
+
+    .section-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin: 22px 0 12px;
+    }
+    .section-head h2 { font-size: 1.15rem; }
+    .section-sub { font-size: 0.78rem; color: var(--text-muted); }
+
+    /* SPONSORED ADS GRID (WIKIMEDIA + POLLINATIONS) */
+    .ads-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: 14px;
+      margin-bottom: 24px;
+    }
+    /* One full-width horizontal sponsor banner above the music cards. */
+    .sponsored-banner .ad-card {
+      display: grid;
+      grid-template-columns: minmax(145px, 0.30fr) minmax(0, 1fr);
+      align-items: stretch;
+      min-height: 142px;
+      border-color: rgba(229, 193, 88, 0.35);
+      background: linear-gradient(110deg, #171923, #151d19);
+    }
+    .sponsored-banner .ad-img {
+      height: 100%;
+      min-height: 142px;
+    }
+    .sponsored-banner .ad-body {
+      padding: 16px 20px;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      grid-template-rows: auto auto 1fr;
+      align-items: center;
+      column-gap: 18px;
+      row-gap: 5px;
+    }
+    .sponsored-banner .ad-sponsor { grid-column: 1; }
+    .sponsored-banner .ad-title {
+      grid-column: 1;
+      font-size: 1.15rem;
+    }
+    .sponsored-banner .ad-copy {
+      grid-column: 1;
+      grid-row: 3;
+    }
+    .sponsored-banner .ad-cta {
+      grid-column: 2;
+      grid-row: 1 / span 3;
+      align-self: center;
+      min-width: 130px;
+      text-align: center;
+    }
+    .ad-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      transition: border-color 0.2s, transform 0.15s;
+    }
+    .ad-card:hover { border-color: var(--gold); transform: translateY(-2px); }
+    .ad-img {
+      height: 112px;
+      background: #12314F center/cover no-repeat;
+      position: relative;
+    }
+    .ad-image-credit {
+      position: absolute;
+      left: 8px;
+      bottom: 7px;
+      max-width: calc(100% - 16px);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      color: #fff;
+      background: rgba(10, 30, 51, 0.78);
+      border: 1px solid rgba(255,255,255,0.2);
+      border-radius: 5px;
+      padding: 3px 6px;
+      font-size: 0.62rem;
+      text-decoration: none;
+    }
+    .ad-image-credit:hover { text-decoration: underline; }
+    .ad-tier {
+      position: absolute;
+      top: 8px;
+      left: 8px;
+      background: rgba(10, 30, 51, 0.82);
+      color: var(--gold);
+      font-size: 0.68rem;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 999px;
+      border: 1px solid rgba(229, 193, 88, 0.4);
+    }
+    .ad-body {
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      flex: 1;
+    }
+    .ad-sponsor { font-size: 0.7rem; color: var(--text-muted); letter-spacing: 0.05em; font-weight: 700; }
+    .ad-title { font-size: 0.95rem; font-weight: 700; }
+    .ad-copy { font-size: 0.8rem; color: var(--text-muted); line-height: 1.35; flex: 1; }
+    .ad-cta {
+      margin-top: 6px;
+      background: rgba(30, 215, 96, 0.15);
+      border: 1px solid var(--green);
+      color: var(--green);
+      padding: 7px 10px;
+      border-radius: 8px;
+      font-weight: 700;
+      font-size: 0.8rem;
+      cursor: pointer;
+    }
+    .ad-cta.claimed {
+      background: #173A5A;
+      border-color: #2B5A7E;
+      color: var(--text-muted);
+      cursor: default;
+    }
+
+    /* TRACKS GRID */
+    .tracks-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(185px, 1fr));
+      gap: 16px;
+    }
+    .track-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      cursor: pointer;
+      transition: background 0.2s, transform 0.15s;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      position: relative;
+    }
+    .track-card:hover { background: var(--bg-card-hover); transform: translateY(-2px); }
+    .track-card.playing { border-color: var(--green); box-shadow: 0 0 0 1px var(--green); }
+    .cover-wrap {
+      position: relative;
+      aspect-ratio: 1 / 1;
+      border-radius: 8px;
+      overflow: hidden;
+      background: #12314F;
+    }
+    .cover-wrap img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .play-fab {
+      position: absolute;
+      bottom: 8px;
+      right: 8px;
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      background: var(--green);
+      color: #050505;
+      border: none;
+      font-weight: 900;
+      font-size: 1rem;
+      display: grid;
+      place-items: center;
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.5);
+    }
+    .payout-tag {
+      position: absolute;
+      top: 8px;
+      left: 8px;
+      background: rgba(10, 30, 51, 0.85);
+      color: var(--green);
+      font-family: ui-monospace, monospace;
+      font-size: 0.7rem;
+      font-weight: 800;
+      padding: 3px 7px;
+      border-radius: 6px;
+      border: 1px solid rgba(30, 215, 96, 0.4);
+    }
+    .track-title {
+      font-weight: 700;
+      font-size: 0.9rem;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .track-artist {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .track-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.68rem;
+      color: var(--text-muted);
+    }
+
+    /* RIGHT LIVE CHAT SIDEBAR */
+    aside.chat-sidebar {
+      background: #0d0d12;
+      border-left: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      position: relative;
+      min-height: 0;
+    }
+    .chat-header {
+      padding: 14px 16px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .chat-header h3 { font-size: 0.92rem; }
+    .online-pill {
+      font-size: 0.74rem;
+      color: var(--green);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-weight: 700;
+    }
+    .dot-live {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--green);
+      box-shadow: 0 0 8px var(--green);
+    }
+    .chat-feed {
+      flex: 1 1 auto;
+      min-height: 0;
+      overflow-y: auto;
+      padding: 12px 12px 86px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      overscroll-behavior: contain;
+    }
+    /* Composer is anchored INSIDE the chat panel, never over the global player. */
+    .chat-form {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 5;
+      box-sizing: border-box;
+      width: 100%;
+      min-height: 68px;
+      flex: 0 0 auto;
+      padding: 12px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: #101015;
+    }
+    .chat-form input {
+      min-width: 0;
+      flex: 1 1 auto;
+      width: 0;
+    }
+    .chat-form button {
+      flex: 0 0 auto;
+      min-width: 58px;
+      white-space: nowrap;
+    }
+    .msg {
+      background: var(--bg-card);
+      border-radius: 10px;
+      padding: 8px 10px;
+      font-size: 0.8rem;
+      line-height: 1.35;
+    }
+    .msg.ai { border-left: 3px solid var(--purple); background: #2A1A55; }
+    .msg.me { border-left: 3px solid var(--green); background: #0B3A2E; }
+    .msg-author {
+      font-weight: 700;
+      font-size: 0.73rem;
+      margin-bottom: 3px;
+      display: flex;
+      justify-content: space-between;
+      color: #DCE9F2;
+    }
+    .msg.ai .msg-author { color: #d8b4fe; }
+    .msg.me .msg-author { color: var(--green); }
+    .chat-form {
+      padding: 12px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      gap: 8px;
+      background: rgba(255,255,255,0.02);
+    }
+    .chat-form input {
+      min-width: 0;
+      flex: 1;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      color: var(--text-main);
+      padding: 11px 13px;
+      border-radius: 9px;
+      font-size: 0.86rem;
+      outline: none;
+    }
+    .chat-form input:focus {
+      border-color: var(--green);
+      box-shadow: 0 0 0 2px var(--green-dim);
+    }
+    .chat-form button {
+      background: var(--green);
+      color: #050505;
+      border: none;
+      border-radius: 8px;
+      padding: 0 15px;
+      min-height: 40px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    /* BOTTOM SPOTIFY-STYLE PLAYER */
+    footer.player-bar {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: 84px;
+      background: #0b0b0e;
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: 1fr 1.4fr 1fr;
+      align-items: center;
+      padding: 0 20px;
+      gap: 16px;
+      z-index: 30;
+    }
+    .now-playing {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+    .now-playing img {
+      width: 54px;
+      height: 54px;
+      border-radius: 8px;
+      object-fit: cover;
+      background: #12314F;
+    }
+    .now-info { min-width: 0; }
+    .now-title { font-weight: 700; font-size: 0.9rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .now-artist { font-size: 0.78rem; color: var(--text-muted); }
+
+    .player-controls {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+    }
+    .ctrl-buttons {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+    .ctrl-btn {
+      background: none;
+      border: none;
+      color: var(--text-main);
+      font-size: 1.1rem;
+      cursor: pointer;
+    }
+    .ctrl-btn.main-play {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      background: var(--text-main);
+      color: #0A1E33;
+      font-weight: 900;
+      display: grid;
+      place-items: center;
+    }
+    .progress-row {
+      width: 100%;
+      max-width: 480px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      font-family: ui-monospace, monospace;
+    }
+    .progress-bar {
+      flex: 1;
+      height: 5px;
+      background: #2B5A7E;
+      border-radius: 999px;
+      overflow: hidden;
+      cursor: pointer;
+    }
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--green);
+      transition: width 0.25s linear;
+    }
+
+    .earn-meter {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 4px;
+    }
+    .earn-status {
+      font-size: 0.76rem;
+      font-weight: 700;
+      color: var(--green);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .earn-sub { font-size: 0.7rem; color: var(--text-muted); }
+
+    /* MODALS */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.78);
+      display: none;
+      place-items: center;
+      padding: 20px;
+      z-index: 100;
+    }
+    .modal-backdrop.open { display: grid; }
+    .modal {
+      background: #0F2A44;
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      width: 100%;
+      max-width: 520px;
+      padding: 24px;
+      position: relative;
+      max-height: 88vh;
+      overflow-y: auto;
+    }
+    .modal.help-modal { border: 2px solid var(--yellow-neon); }
+    .modal-close {
+      position: absolute;
+      top: 16px;
+      right: 16px;
+      background: #1A4266;
+      border: none;
+      color: var(--text-main);
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      cursor: pointer;
+      font-weight: 700;
+    }
+    .modal h2 { margin-bottom: 10px; font-size: 1.25rem; }
+    .modal p, .modal li { color: #DCE9F2; font-size: 0.88rem; line-height: 1.5; }
+    .field { margin-top: 14px; display: flex; flex-direction: column; gap: 6px; }
+    .field label { font-size: 0.78rem; color: var(--text-muted); font-weight: 600; }
+    .field input, .field select {
+      background: #0E2740;
+      border: 1px solid var(--border);
+      color: var(--text-main);
+      padding: 10px 12px;
+      border-radius: 8px;
+      font-size: 0.9rem;
+    }
+    .method-tabs {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      margin-top: 12px;
+    }
+    .method-tab {
+      background: #0E2740;
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      padding: 9px 6px;
+      border-radius: 8px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+      text-align: center;
+    }
+    .method-tab.active {
+      border-color: var(--green);
+      color: var(--green);
+      background: var(--green-dim);
+    }
+    .btn-primary-full {
+      width: 100%;
+      margin-top: 18px;
+      background: var(--green);
+      color: #050505;
+      border: none;
+      padding: 12px;
+      border-radius: 10px;
+      font-weight: 800;
+      font-size: 0.95rem;
+      cursor: pointer;
+    }
+
+    @media (max-width: 980px) {
+      .workspace {
+        grid-template-columns: 1fr;
+        grid-template-rows: minmax(0, 1fr) 340px;
+        overflow-y: auto;
+        min-height: 0;
+      }
+      aside.nav-sidebar { display: none; }
+      aside.chat-sidebar {
+        display: flex;
+        min-height: 340px;
+        height: 340px;
+        border-left: 0;
+        border-top: 1px solid var(--border);
+      }
+      .chat-form { bottom: 0; }
+      .chat-feed { padding-bottom: 88px; }
+      main.feed { overflow: visible; padding: 16px 14px 28px; }
+      .sponsored-banner .ad-card {
+        grid-template-columns: 112px minmax(0, 1fr);
+        min-height: 124px;
+      }
+      .sponsored-banner .ad-img { min-height: 124px; }
+      .sponsored-banner .ad-body {
+        padding: 12px;
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 5px;
+      }
+      .sponsored-banner .ad-title { font-size: 1rem; }
+      .sponsored-banner .ad-cta {
+        align-self: flex-start;
+        min-width: 0;
+        margin-top: 4px;
+      }
+      footer.player-bar { grid-template-columns: 1fr 1fr; }
+      .earn-meter { display: none; }
+    }
+  
+    /* Chat composer sits at the TOP of the lounge, directly under its title. */
+    aside.chat-sidebar {
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+      overflow: hidden;
+    }
+    aside.chat-sidebar .chat-header { flex: 0 0 auto; }
+    aside.chat-sidebar .chat-form {
+      position: relative !important;
+      inset: auto !important;
+      order: 1;
+      flex: 0 0 auto;
+      width: 100%;
+      min-height: 58px;
+      padding: 10px 12px;
+      box-sizing: border-box;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: #101015;
+      border-top: 0;
+      border-bottom: 1px solid var(--border);
+      z-index: 2;
+    }
+    aside.chat-sidebar .chat-form input {
+      min-width: 0;
+      width: 0;
+      flex: 1 1 auto;
+      font-size: 14px;
+    }
+    aside.chat-sidebar .chat-form button {
+      flex: 0 0 auto;
+      min-width: 58px;
+      white-space: nowrap;
+    }
+    aside.chat-sidebar .chat-feed {
+      order: 2;
+      flex: 1 1 auto;
+      min-height: 0;
+      overflow-y: auto;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    @media (max-width: 980px) {
+      aside.chat-sidebar { min-height: 340px; }
+      aside.chat-sidebar .chat-form { position: relative !important; }
+      aside.chat-sidebar .chat-feed { min-height: 0; }
+    }
+
+    /* KIKU icon palette: emerald → navy → indigo field, chrysanthemum petals (green, neon yellow, pink, purple), vinyl + gold ring */
+    :root { --petals: linear-gradient(90deg, #1ED760, #FAFF00 35%, #FF4FA3 68%, #A855F7); --pink: #FF4FA3; --gold-ring: #D4AF37; }
+    body { background: linear-gradient(160deg, #064E3B 0%, #0E3B5C 50%, #4C1D95 100%); }
+    header { background: linear-gradient(90deg, rgba(4, 46, 36, 0.92), rgba(12, 46, 74, 0.9) 60%, rgba(52, 22, 110, 0.9)); border-bottom: 2px solid transparent; border-image: var(--petals) 1; height: 70px; }
+    .brand { gap: 12px; }
+    .brand .mk { display: block; width: 48px; height: 48px; border-radius: 12px; box-shadow: 0 0 0 2px var(--gold-ring), 0 4px 16px rgba(255, 79, 163, 0.35); }
+    .brand span.jp { font-size: 0.82rem; font-weight: 800; letter-spacing: 0.06em; background: var(--petals); -webkit-background-clip: text; background-clip: text; color: transparent; }
+    aside.nav-sidebar { background: rgba(4, 40, 34, 0.55); border-right-color: rgba(43, 90, 126, 0.7); }
+    aside.chat-sidebar { background: rgba(32, 16, 74, 0.5); border-left-color: rgba(43, 90, 126, 0.7); }
+    main.feed { background: transparent; }
+    .nav-btn:hover, .nav-btn.active { background: rgba(255, 255, 255, 0.08); }
+    .nav-btn.active { border-left: 3px solid transparent; border-image: var(--petals) 1; }
+    .tag-source { background: rgba(168, 85, 247, 0.22); color: #E9D5FF; }
+    .patron-box { background: rgba(10, 30, 51, 0.6); border-color: rgba(212, 175, 55, 0.55); }
+    .hero-banner { background: linear-gradient(120deg, rgba(6, 78, 59, 0.85), rgba(14, 59, 92, 0.85) 55%, rgba(76, 29, 149, 0.85)); border-color: rgba(212, 175, 55, 0.6); }
+    .track-card, .ad-card { background: rgba(12, 38, 64, 0.78); border-color: rgba(43, 90, 126, 0.8); }
+    .track-card:hover { background: rgba(26, 66, 102, 0.85); border-color: var(--gold-ring); }
+    .track-card.playing { border-color: var(--pink); box-shadow: 0 0 0 1px var(--pink), 0 0 18px rgba(255, 79, 163, 0.35); }
+    .cover-wrap { box-shadow: 0 0 0 2px rgba(212, 175, 55, 0.35); }
+    .play-fab { background: var(--petals); }
+    .sponsored-banner .ad-card { background: linear-gradient(110deg, rgba(12, 38, 64, 0.85), rgba(42, 26, 85, 0.85)); border-color: rgba(212, 175, 55, 0.55); }
+    .msg { background: rgba(12, 38, 64, 0.75); }
+    .msg.peer { border-left: 3px solid var(--pink); }
+    .msg.ai { background: rgba(42, 26, 85, 0.8); }
+    .msg.me { background: rgba(11, 58, 46, 0.85); }
+    aside.chat-sidebar .chat-form { background: rgba(20, 12, 52, 0.75); }
+    footer.player-bar { background: #08182C; border-top: 2px solid transparent; border-image: var(--petals) 1; }
+    .ctrl-btn.main-play { background: var(--petals); }
+    .progress-fill { background: var(--petals); }
+    .user-avatar { background: linear-gradient(135deg, #FAFF00, #FF4FA3); }
+    .modal { background: #0F2A44; border-color: rgba(212, 175, 55, 0.5); }
+    .btn-primary-full, .chat-form button { background: var(--petals); }
+
+    .sponsored-banner .ad-card:not(:has(.ad-img)) { display: block; min-height: 0; }
+    @media (max-width: 980px) {
+      body { height: auto; min-height: 100vh; overflow: auto; padding-bottom: 92px; }
+      header { height: auto; flex-wrap: wrap; padding: 10px 14px; row-gap: 10px; position: sticky; top: 0; }
+      .brand .mk { width: 42px; height: 42px; }
+      .search-wrap { order: 3; flex: 1 1 100%; max-width: none; }
+      .header-actions { gap: 8px; margin-left: auto; }
+      .wallet-pill { padding: 5px 10px; gap: 8px; }
+      .wallet-rate { display: none; }
+      .user-chip span { display: none; }
+      .user-chip { padding: 4px; }
+      .workspace { display: block; overflow: visible; }
+      main.feed { overflow: visible; }
+      aside.chat-sidebar { height: 420px; margin: 0 14px 16px; border: 1px solid rgba(43, 90, 126, 0.8); border-radius: 14px; }
+    }
+    @media (max-width: 520px) { .brand span.jp { display: none; } .section-head { flex-direction: column; align-items: flex-start; gap: 6px; } .now-artist { display: none; } }
+</style>
+</head>
+<body>
+
+  <!-- TOP HEADER -->
+  <header>
+    <div class="brand">
+      <img class="mk" src="icon-192.png" alt="KIKU" width="48" height="48" />
+      <span class="jp" data-i18n="tagline">GET PAID TO LISTEN</span>
+    </div>
+
+    <div class="search-wrap">
+      <input id="searchInput" type="text" placeholder="Search iTunes hits, artists, or Archive.org vinyl..." data-i18n-ph="searchPh" />
+      <button id="searchBtn" title="Search" data-i18n-title="search">⌕</button>
+    </div>
+
+    <div class="header-actions">
+      <div class="wallet-pill" id="openRedeemBtn" title="Open Wallet & Payouts" data-i18n-title="walletTitle">
+        <div>
+          <div class="wallet-amount" id="walletBalance">€1.500</div>
+          <div class="wallet-rate" id="walletRateLabel">+€0.008 / sec active</div>
+        </div>
+        <button class="btn-redeem" data-i18n="redeem">Redeem</button>
+      </div>
+
+      <div class="user-chip" id="openProfileBtn" title="Customize Listener Profile" data-i18n-title="profileTitle">
+        <div class="user-avatar" id="userAvatar">L</div>
+        <span id="userNameDisplay">Listener</span>
+      </div>
+
+      <!-- LANGUAGE TOGGLE: EN / ES (SVG flags only) -->
+      <button class="lang-toggle" id="langToggle" type="button" data-i18n-aria="langAria" data-i18n-title="langAria">
+        <span class="flag" id="flagEN" data-lang="en"><svg viewBox="0 0 60 40" aria-hidden="true"><rect width="60" height="40" fill="#012169"/><path d="M0 0L60 40M60 0L0 40" stroke="#fff" stroke-width="8"/><path d="M0 0L60 40M60 0L0 40" stroke="#C8102E" stroke-width="3"/><path d="M30 0V40M0 20H60" stroke="#fff" stroke-width="13"/><path d="M30 0V40M0 20H60" stroke="#C8102E" stroke-width="8"/></svg></span>
+        <span class="flag" id="flagES" data-lang="es"><svg viewBox="0 0 60 40" aria-hidden="true"><rect width="60" height="40" fill="#AA151B"/><rect y="10" width="60" height="20" fill="#F1BF00"/></svg></span>
+      </button>
+
+      <!-- SIGN-ONLY NEON YELLOW HELP BUTTON TOP RIGHT -->
+      <button class="help-neon-btn" id="openHelpBtn" aria-label="Help" data-i18n-aria="help">?</button>
+    </div>
+  </header>
+
+  <!-- MAIN WORKSPACE -->
+  <div class="workspace">
+    <!-- LEFT NAVIGATION -->
+    <aside class="nav-sidebar">
+      <div>
+        <div class="nav-group-title" data-i18n="channels">Channels</div>
+        <button class="nav-btn active" data-feed="hits">
+          <span data-i18n="navHits">🔥 Latest Global Hits</span>
+          <span class="tag-source">iTunes</span>
+        </button>
+        <button class="nav-btn" data-feed="electronic">
+          <span data-i18n="navElec">⚡ Electronic & Synth</span>
+          <span class="tag-source">iTunes</span>
+        </button>
+        <button class="nav-btn" data-feed="archive_jazz">
+          <span data-i18n="navJazz">🎷 Vintage Jazz & Vinyl</span>
+          <span class="tag-source">Archive</span>
+        </button>
+        <button class="nav-btn" data-feed="archive_lofi">
+          <span data-i18n="navLofi">🌙 Classical & Ambient</span>
+          <span class="tag-source">Archive</span>
+        </button>
+        <button class="nav-btn" data-feed="archive_live">
+          <span data-i18n="navLive">🎸 Live Concerts & Indie</span>
+          <span class="tag-source">Archive</span>
+        </button>
+      </div>
+
+      <div class="patron-box">
+        <h4 data-i18n="pools">Active Dividend Pools</h4>
+        <ul class="patron-list">
+          <li data-i18n-html="pool1">Consumer Brands: <span>45% Pool</span></li>
+          <li data-i18n-html="pool2">NVIDIA / Google / MSFT: <span>30% Pool</span></li>
+          <li data-i18n-html="pool3">Gates / Musk / Bezos Grants: <span>25% Pool</span></li>
+        </ul>
+      </div>
+    </aside>
+
+    <!-- CENTER CONTENT -->
+    <main class="feed">
+      <div class="ads-grid sponsored-banner" id="adsGrid" aria-label="Sponsored banner"></div>
+
+      <div class="section-head">
+        <h2 id="catalogHeading">Latest Chart Hits (30s Instant Payout Previews)</h2>
+        <span class="section-sub" id="catalogSub">Loading tracks...</span>
+      </div>
+      <div class="tracks-grid" id="tracksGrid"></div>
+    </main>
+
+    <!-- RIGHT REAL-TIME CHAT (POLLINATIONS AI + ONLINE USERS) -->
+    <aside class="chat-sidebar">
+      <div class="chat-header">
+        <h3 data-i18n="lounge">Live Listener Lounge</h3>
+        <div class="online-pill">
+          <span class="dot-live"></span>
+          <span id="onlineCount">1,428 online</span>
+        </div>
+      </div>
+      <form class="chat-form" id="chatForm">
+        <input id="chatInput" type="text" placeholder="Message DJ Ren…" aria-label="Chat prompt for DJ Ren AI" data-i18n-ph="chatPh" data-i18n-aria="chatAria" autocomplete="off" />
+        <button type="submit" id="chatSendBtn" aria-label="Send chat message" data-i18n-aria="sendAria" data-i18n="send">Send</button>
+      </form>
+      <div class="chat-feed" id="chatFeed"></div>
+    </aside>
+  </div>
+
+  <!-- BOTTOM PLAYER -->
+  <footer class="player-bar">
+    <div class="now-playing">
+      <img id="playerCover" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='60' height='60'%3E%3Crect width='60' height='60' fill='%231ed760'/%3E%3Ctext x='50%25' y='55%25' dominant-baseline='middle' text-anchor='middle' font-size='26' fill='%23000'%3E♪%3C/text%3E%3C/svg%3E" alt="Cover" />
+      <div class="now-info">
+        <div class="now-title" id="playerTitle" data-i18n="selectTrack">Select any track to start earning</div>
+        <div class="now-artist" id="playerArtist" data-i18n="playerSub">iTunes 30s Previews & Internet Archive Full Audio</div>
+      </div>
+    </div>
+
+    <div class="player-controls">
+      <div class="ctrl-buttons">
+        <button class="ctrl-btn" id="prevBtn" title="Previous" data-i18n-title="prev">⏮</button>
+        <button class="ctrl-btn main-play" id="playPauseBtn" title="Play / Pause" data-i18n-title="playPause">▶</button>
+        <button class="ctrl-btn" id="nextBtn" title="Next" data-i18n-title="next">⏭</button>
+      </div>
+      <div class="progress-row">
+        <span id="timeCurrent">0:00</span>
+        <div class="progress-bar" id="progressBar">
+          <div class="progress-fill" id="progressFill"></div>
+        </div>
+        <span id="timeTotal">0:30</span>
+      </div>
+    </div>
+
+    <div class="earn-meter">
+      <div class="earn-status" id="earnLiveStatus">● STANDBY — PRESS PLAY FOR DEMO</div>
+      <div class="earn-sub" id="sessionEarnedText">Session demo credits: €0.000</div>
+    </div>
+  </footer>
+
+  <!-- HELP MODAL (ATTENTION ECONOMY EXPLAINED) -->
+  <div class="modal-backdrop" id="helpModal">
+    <div class="modal help-modal">
+      <button class="modal-close" data-close="helpModal">✕</button>
+      <h2 style="color: var(--yellow-neon);" data-i18n="helpH">How Does the KIKU Concept Work?</h2>
+      <p style="margin-bottom: 12px;" data-i18n-html="helpP">
+        In traditional streaming, you pay a monthly subscription while platforms and ad networks capture 100% of the value generated by your attention. <strong>KIKU inverts the Attention Economy.</strong>
+      </p>
+      <ul style="padding-left: 18px; display: flex; flex-direction: column; gap: 8px; margin-bottom: 14px;">
+        <li data-i18n-html="helpL1"><strong>Your Attention Is Scarce Capital:</strong> The concept imagines sponsors funding rewards for attentive listening. This prototype does not verify attention or receive sponsor funds.</li>
+        <li data-i18n-html="helpL2"><strong>Triple-Pool Subsidies:</strong> The sample wallet balance is simulated. No sponsor, technology company or philanthropic fund is currently funding these demo credits.</li>
+        <li data-i18n-html="helpL3"><strong>Hybrid Catalog:</strong> Discover the newest chart hits via 30-second iTunes previews and dive into full-length public-domain recordings from Internet Archive.</li>
+        <li data-i18n-html="helpL4"><strong>Instant Multi-Rail Redemption:</strong> Cash out your accumulated listening dividends to Credit Card, Bank IBAN, Stripe, or PayPal.</li>
+      </ul>
+      <button class="btn-primary-full" data-close="helpModal" data-i18n="gotIt">Got It — Start Earning</button>
+    </div>
+  </div>
+
+  <!-- USER CUSTOMIZATION MODAL -->
+  <div class="modal-backdrop" id="profileModal">
+    <div class="modal">
+      <button class="modal-close" data-close="profileModal">✕</button>
+      <h2 data-i18n="profH">Listener Profile & Worker Settings</h2>
+      <p data-i18n="profP">Personalize your display name for the live chat and demo wallet display.</p>
+      <div class="field">
+        <label data-i18n="lblName">Your Display Name</label>
+        <input id="profileNameInput" type="text" maxlength="28" placeholder="e.g. Iván" data-i18n-ph="namePh" />
+      </div>
+      <div class="field">
+        <label data-i18n="lblCur">Preferred Payout Currency Display</label>
+        <select id="profileCurrencyInput">
+          <option value="€">EUR (€)</option>
+          <option value="$">USD ($)</option>
+          <option value="¥">JPY (¥)</option>
+        </select>
+      </div>
+      <div class="field">
+        <label data-i18n="lblWorker">Cloudflare Pollinations Worker URL</label>
+        <input id="workerUrlInput" type="text" placeholder="https://kiku.paniaguai.workers.dev/" />
+      </div>
+      <button class="btn-primary-full" id="saveProfileBtn" data-i18n="saveProf">Save Profile</button>
+    </div>
+  </div>
+
+  <!-- REDEEM / CASHOUT MODAL -->
+  <div class="modal-backdrop" id="redeemModal">
+    <div class="modal">
+      <button class="modal-close" data-close="redeemModal">✕</button>
+      <h2 data-i18n="redH">Redeem Attention Balance</h2>
+      <p><span data-i18n="redBal">Demo balance (no cash value):</span> <strong style="color:var(--green);" id="redeemAvailableText">€1.500</strong></p>
+
+      <div class="method-tabs" id="methodTabs">
+        <button class="method-tab active" data-method="card" data-i18n="mCard">Credit Card</button>
+        <button class="method-tab" data-method="bank" data-i18n="mBank">Bank IBAN</button>
+        <button class="method-tab" data-method="stripe">Stripe</button>
+        <button class="method-tab" data-method="paypal">PayPal</button>
+      </div>
+
+      <div class="field" id="methodFieldWrap">
+        <label id="methodFieldLabel">Card Number (Visa / Mastercard)</label>
+        <input id="methodFieldInput" type="text" placeholder="4532 •••• •••• 8891" />
+      </div>
+
+      <div class="field">
+        <label data-i18n="lblAmt">Amount to Redeem</label>
+        <input id="redeemAmountInput" type="number" step="0.01" min="0.50" value="1.50" />
+      </div>
+
+      <button class="btn-primary-full" id="confirmRedeemBtn" data-i18n="simRedeem">Simulate Redemption</button>
+      <p id="redeemFeedback" style="margin-top:10px;color:var(--green);font-weight:700;"></p>
+    </div>
+  </div>
+
+  <audio id="audioEl" crossorigin="anonymous"></audio>
+
+  <script>
+    // Replace with your deployed Cloudflare Worker URL
+    const DEFAULT_WORKER_URL = "https://kiku.paniaguai.workers.dev/";
+
+    // Local files can have a restricted storage origin in some browsers.
+    // Never let a localStorage SecurityError prevent the app from starting.
+    const safeStorage = {
+      get(key, fallback = null) {
+        try {
+          const value = window.localStorage.getItem(key);
+          return value === null ? fallback : value;
+        } catch (error) {
+          console.warn("KIKU storage read unavailable:", error);
+          return fallback;
+        }
+      },
+      set(key, value) {
+        try { window.localStorage.setItem(key, value); }
+        catch (error) { console.warn("KIKU storage write unavailable:", error); }
+      }
+    };
+
+    const state = {
+      userName: safeStorage.get("kiku_user", "Listener") || "Listener",
+      currency: safeStorage.get("kiku_curr", "€") || "€",
+      workerUrl: safeStorage.get("kiku_worker", DEFAULT_WORKER_URL) || DEFAULT_WORKER_URL,
+      balance: parseFloat(safeStorage.get("kiku_bal", "1.50") || "1.50"),
+      sessionEarned: 0,
+      tracks: [],
+      currentIndex: -1,
+      isPlaying: false,
+      baseRatePerSec: 0.008,
+      multiplier: 1.25,
+      selectedMethod: "card",
+      chatHistory: []
+    };
+
+    const audio = document.getElementById("audioEl");
+    const $ = id => document.getElementById(id);
+    // Escape external/API text before placing it in HTML.
+    function escapeHTML(value) {
+      return String(value ?? "").replace(/[&<>"']/g, ch => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+      }[ch]));
+    }
+
+
+    // ===== I18N (EN / ES): interface + chat only, never the catalogue/ad content =====
+    const I18N = {
+      en: {
+        langAria: "Change language / Cambiar idioma",
+        tagline: "GET PAID TO LISTEN",
+        docTitle: "KIKU — GET PAID TO LISTEN",
+        searchPh: "Search iTunes hits, artists, or Archive.org vinyl...",
+        search: "Search",
+        walletTitle: "Open Wallet & Payouts",
+        rate: "+{c}{r} / sec active",
+        redeem: "Redeem",
+        profileTitle: "Customize Listener Profile",
+        listener: "Listener",
+        help: "Help",
+        channels: "Channels",
+        navHits: "🔥 Latest Global Hits",
+        navElec: "⚡ Electronic & Synth",
+        navJazz: "🎷 Vintage Jazz & Vinyl",
+        navLofi: "🌙 Classical & Ambient",
+        navLive: "🎸 Live Concerts & Indie",
+        pools: "Active Dividend Pools",
+        pool1: "Consumer Brands: <span>45% Pool</span>",
+        pool2: "NVIDIA / Google / MSFT: <span>30% Pool</span>",
+        pool3: "Gates / Musk / Bezos Grants: <span>25% Pool</span>",
+        lounge: "Live Listener Lounge",
+        online: "{n} online",
+        chatPh: "Message DJ Ren…",
+        chatAria: "Chat prompt for DJ Ren AI",
+        send: "Send",
+        sendAria: "Send chat message",
+        selectTrack: "Select any track to start earning",
+        playerSub: "iTunes 30s Previews & Internet Archive Full Audio",
+        prev: "Previous",
+        playPause: "Play / Pause",
+        next: "Next",
+        standby: "● STANDBY — PRESS PLAY FOR DEMO",
+        blocked: "⚠ STREAM BLOCKED — TRY NEXT TRACK",
+        demoLive: "● DEMO +{c}{r}/SEC",
+        paused: "❚❚ PAUSED — DEMO CREDITS PAUSED",
+        session: "Session demo credits: {m}",
+        live: "LIVE",
+        demoRate: "Demo rate",
+        headHits: "Latest Global Chart Hits (iTunes 30s Previews)",
+        headElec: "Electronic, Synth & Club Previews",
+        headJazz: "Internet Archive · Vintage Jazz & Rare Vinyl",
+        headLofi: "Internet Archive · Classical & Ambient Recordings",
+        headLive: "Internet Archive · Live Concerts & Indie Sessions",
+        headSearch: "Hybrid Results for \"{q}\" (iTunes + Archive.org)",
+        subConnecting: "Connecting to Apple's music catalogue...",
+        subDigging: "Digging into Internet Archive audio vaults...",
+        subSearching: "Searching both iTunes and Internet Archive...",
+        subNoPreviews: "Apple responded, but no 30-second previews were available for \"{term}\". Try searching for an artist or song.",
+        subEmpty: "No playable tracks found. Try another keyword.",
+        subEmptyApple: "No playable previews were returned by Apple. Try searching for an artist or song.",
+        subEmptyElec: "No electronic previews were returned by Apple. Try another search.",
+        subReady: "{n} tracks ready · Demo-credit estimate",
+        subItunesFail: "iTunes couldn't load: {msg}",
+        subLoadFail: "Couldn't load tracks: {msg}",
+        subLoadFailDef: "Please check your connection and refresh.",
+        errTimeout: "Apple's music catalogue did not respond. Check your internet connection and try again.",
+        errUnreach: "Could not reach Apple's music catalogue. Check your connection or try again later.",
+        adLoading: "Generating banner with Pollinations and finding a Wikimedia image…",
+        adTier: "KIKU SPOTLIGHT",
+        adSponsor: "KIKU LISTENING SPOTLIGHT",
+        adHeadline: "Discover a new sound",
+        adTagline: "Explore music, artists and listening inspiration.",
+        adCta: "Discover",
+        adErrSponsor: "KIKU BANNER",
+        adErrTitle: "Banner temporarily unavailable",
+        adErrCopy: "Pollinations text could not be generated. Check that your Cloudflare Worker is online and its /chat route is connected.",
+        typing: "typing…",
+        thinking: "Thinking…",
+        chatFail: "I couldn't get a reply: {reason}",
+        chatTimeout: "DJ Ren took too long to respond. Please try again.",
+        chatUnknown: "Unknown connection error",
+        welcome: "Welcome to KIKU! Press play to explore the music catalogue and watch demo credits update. These are simulated and have no cash value.",
+        peer1: "Just cashed out €14.20 to PayPal from this morning's lo-fi session!",
+        peer2: "The 1950s Archive.org jazz vinyl channel pays 0.012/sec nonstop.",
+        peer3: "Claimed the NVIDIA Compute Pool banner boost—multiplier is flying.",
+        peer4: "DJ Ren what should I queue next after this synthwave preview?",
+        treasury: "{name} simulated a {amt} redemption via {method}.",
+        browsing: "Browsing KIKU Home",
+        helpH: "How Does the KIKU Concept Work?",
+        helpP: "In traditional streaming, you pay a monthly subscription while platforms and ad networks capture 100% of the value generated by your attention. <strong>KIKU inverts the Attention Economy.</strong>",
+        helpL1: "<strong>Your Attention Is Scarce Capital:</strong> The concept imagines sponsors funding rewards for attentive listening. This prototype does not verify attention or receive sponsor funds.",
+        helpL2: "<strong>Triple-Pool Subsidies:</strong> The sample wallet balance is simulated. No sponsor, technology company or philanthropic fund is currently funding these demo credits.",
+        helpL3: "<strong>Hybrid Catalog:</strong> Discover the newest chart hits via 30-second iTunes previews and dive into full-length public-domain recordings from Internet Archive.",
+        helpL4: "<strong>Instant Multi-Rail Redemption:</strong> Cash out your accumulated listening dividends to Credit Card, Bank IBAN, Stripe, or PayPal.",
+        gotIt: "Got It — Start Earning",
+        profH: "Listener Profile & Worker Settings",
+        profP: "Personalize your display name for the live chat and demo wallet display.",
+        lblName: "Your Display Name",
+        namePh: "e.g. Iván",
+        lblCur: "Preferred Payout Currency Display",
+        lblWorker: "Cloudflare Pollinations Worker URL",
+        saveProf: "Save Profile",
+        redH: "Redeem Attention Balance",
+        redBal: "Demo balance (no cash value):",
+        mCard: "Credit Card",
+        mBank: "Bank IBAN",
+        lblAmt: "Amount to Redeem",
+        simRedeem: "Simulate Redemption",
+        fCard: "Card Number (Instant Visa / Mastercard Push)",
+        fBank: "Bank Account IBAN / Routing Number",
+        fStripe: "Stripe Connect Email or Account ID",
+        fPaypal: "PayPal Payout Email",
+        redNeedDest: "Please enter your destination account details.",
+        redTooMuch: "Amount exceeds available wallet balance.",
+        redOk: "✓ Demo redemption recorded: {amt} via {method}. No payment was sent."
+      },
+      es: {
+        langAria: "Change language / Cambiar idioma",
+        tagline: "COBRA POR ESCUCHAR",
+        docTitle: "KIKU — COBRA POR ESCUCHAR",
+        searchPh: "Busca éxitos de iTunes, artistas o vinilos de Archive.org...",
+        search: "Buscar",
+        walletTitle: "Abrir cartera y pagos",
+        rate: "+{c}{r} / seg activo",
+        redeem: "Canjear",
+        profileTitle: "Personalizar perfil de oyente",
+        listener: "Oyente",
+        help: "Ayuda",
+        channels: "Canales",
+        navHits: "🔥 Últimos éxitos globales",
+        navElec: "⚡ Electrónica y synth",
+        navJazz: "🎷 Jazz clásico y vinilos",
+        navLofi: "🌙 Clásica y ambient",
+        navLive: "🎸 Conciertos en vivo e indie",
+        pools: "Fondos de dividendos activos",
+        pool1: "Marcas de consumo: <span>Fondo 45%</span>",
+        pool2: "NVIDIA / Google / MSFT: <span>Fondo 30%</span>",
+        pool3: "Becas Gates / Musk / Bezos: <span>Fondo 25%</span>",
+        lounge: "Sala de oyentes en vivo",
+        online: "{n} en línea",
+        chatPh: "Escribe a DJ Ren…",
+        chatAria: "Mensaje para DJ Ren, la IA del chat",
+        send: "Enviar",
+        sendAria: "Enviar mensaje de chat",
+        selectTrack: "Elige una canción para empezar a ganar",
+        playerSub: "Previews de 30 s de iTunes y audio completo de Internet Archive",
+        prev: "Anterior",
+        playPause: "Reproducir / Pausa",
+        next: "Siguiente",
+        standby: "● EN ESPERA — PULSA PLAY PARA LA DEMO",
+        blocked: "⚠ STREAM BLOQUEADO — PRUEBA LA SIGUIENTE",
+        demoLive: "● DEMO +{c}{r}/SEG",
+        paused: "❚❚ EN PAUSA — CRÉDITOS DEMO EN PAUSA",
+        session: "Créditos demo de la sesión: {m}",
+        live: "EN VIVO",
+        demoRate: "Tarifa demo",
+        headHits: "Últimos éxitos de las listas globales (previews de 30 s de iTunes)",
+        headElec: "Previews de electrónica, synth y club",
+        headJazz: "Internet Archive · Jazz clásico y vinilos raros",
+        headLofi: "Internet Archive · Grabaciones de clásica y ambient",
+        headLive: "Internet Archive · Conciertos en vivo y sesiones indie",
+        headSearch: "Resultados híbridos para \"{q}\" (iTunes + Archive.org)",
+        subConnecting: "Conectando con el catálogo musical de Apple...",
+        subDigging: "Explorando las cámaras de audio de Internet Archive...",
+        subSearching: "Buscando en iTunes e Internet Archive...",
+        subNoPreviews: "Apple respondió, pero no hay previews de 30 segundos para \"{term}\". Prueba con un artista o una canción.",
+        subEmpty: "No se encontraron canciones reproducibles. Prueba otra palabra clave.",
+        subEmptyApple: "Apple no devolvió previews reproducibles. Prueba con un artista o una canción.",
+        subEmptyElec: "Apple no devolvió previews de electrónica. Prueba otra búsqueda.",
+        subReady: "{n} canciones listas · Estimación de créditos demo",
+        subItunesFail: "iTunes no pudo cargar: {msg}",
+        subLoadFail: "No se pudieron cargar las canciones: {msg}",
+        subLoadFailDef: "Revisa tu conexión y recarga la página.",
+        errTimeout: "El catálogo musical de Apple no respondió. Revisa tu conexión a internet e inténtalo de nuevo.",
+        errUnreach: "No se pudo acceder al catálogo musical de Apple. Revisa tu conexión o inténtalo más tarde.",
+        adLoading: "Generando el banner con Pollinations y buscando una imagen de Wikimedia…",
+        adTier: "KIKU DESTACADO",
+        adSponsor: "KIKU ESCUCHA DESTACADA",
+        adHeadline: "Descubre un nuevo sonido",
+        adTagline: "Explora música, artistas e inspiración para escuchar.",
+        adCta: "Descubrir",
+        adErrSponsor: "BANNER KIKU",
+        adErrTitle: "Banner no disponible temporalmente",
+        adErrCopy: "No se pudo generar el texto con Pollinations. Comprueba que tu Cloudflare Worker está en línea y que su ruta /chat está conectada.",
+        typing: "escribiendo…",
+        thinking: "Pensando…",
+        chatFail: "No pude obtener respuesta: {reason}",
+        chatTimeout: "DJ Ren tardó demasiado en responder. Inténtalo de nuevo.",
+        chatUnknown: "Error de conexión desconocido",
+        welcome: "¡Bienvenido a KIKU! Pulsa play para explorar el catálogo musical y ver cómo se actualizan los créditos demo. Son simulados y no tienen valor en efectivo.",
+        peer1: "¡Acabo de cobrar 14,20 € en PayPal de mi sesión lo-fi de esta mañana!",
+        peer2: "El canal de vinilos de jazz de los años 50 de Archive.org paga 0,012/seg sin parar.",
+        peer3: "Reclamé el impulso del banner del Fondo de Cómputo de NVIDIA: el multiplicador vuela.",
+        peer4: "DJ Ren, ¿qué pongo en cola después de este preview de synthwave?",
+        treasury: "{name} simuló un canje de {amt} mediante {method}.",
+        browsing: "Navegando por el inicio de KIKU",
+        helpH: "¿Cómo funciona el concepto KIKU?",
+        helpP: "En el streaming tradicional pagas una suscripción mensual mientras las plataformas y las redes publicitarias se quedan con el 100% del valor que genera tu atención. <strong>KIKU invierte la economía de la atención.</strong>",
+        helpL1: "<strong>Tu atención es capital escaso:</strong> El concepto imagina patrocinadores financiando recompensas por escuchar con atención. Este prototipo no verifica la atención ni recibe fondos de patrocinadores.",
+        helpL2: "<strong>Subsidios de triple fondo:</strong> El saldo de la cartera de ejemplo es simulado. Ningún patrocinador, empresa tecnológica o fondo filantrópico financia actualmente estos créditos demo.",
+        helpL3: "<strong>Catálogo híbrido:</strong> Descubre los últimos éxitos con previews de 30 segundos de iTunes y sumérgete en grabaciones completas de dominio público de Internet Archive.",
+        helpL4: "<strong>Canje instantáneo multicanal:</strong> Cobra tus dividendos de escucha acumulados en tarjeta de crédito, IBAN bancario, Stripe o PayPal.",
+        gotIt: "Entendido — Empezar a ganar",
+        profH: "Perfil de oyente y ajustes del worker",
+        profP: "Personaliza tu nombre para el chat en vivo y la cartera demo.",
+        lblName: "Tu nombre visible",
+        namePh: "p. ej. Iván",
+        lblCur: "Moneda preferida para mostrar los pagos",
+        lblWorker: "URL del Worker de Cloudflare Pollinations",
+        saveProf: "Guardar perfil",
+        redH: "Canjear saldo de atención",
+        redBal: "Saldo demo (sin valor en efectivo):",
+        mCard: "Tarjeta",
+        mBank: "IBAN bancario",
+        lblAmt: "Importe a canjear",
+        simRedeem: "Simular canje",
+        fCard: "Número de tarjeta (envío instantáneo Visa / Mastercard)",
+        fBank: "IBAN / número de cuenta bancaria",
+        fStripe: "Email de Stripe Connect o ID de cuenta",
+        fPaypal: "Email de cobro de PayPal",
+        redNeedDest: "Introduce los datos de tu cuenta de destino.",
+        redTooMuch: "El importe supera el saldo disponible de la cartera.",
+        redOk: "✓ Canje demo registrado: {amt} mediante {method}. No se envió ningún pago."
+      }
+    };
+
+    function detectLang() {
+      const saved = safeStorage.get("kiku_lang", null);
+      if (saved === "en" || saved === "es") return saved;
+      return (navigator.language || "en").toLowerCase().startsWith("es") ? "es" : "en";
+    }
+    state.lang = detectLang();
+
+    function t(key, vars) {
+      let str = (I18N[state.lang] && I18N[state.lang][key]);
+      if (str === undefined) str = I18N.en[key];
+      if (str === undefined) return key;
+      if (vars) str = str.replace(/\{(\w+)\}/g, (m, k) => (vars[k] !== undefined ? vars[k] : m));
+      return str;
+    }
+    // Resolve vars that point at another translation key (e.g. an error reason).
+    function resolveVars(vars) {
+      if (!vars) return vars;
+      const out = Object.assign({}, vars);
+      if (out.msgKey) out.msg = t(out.msgKey);
+      if (out.reasonKey) out.reason = t(out.reasonKey);
+      if (out.methodKey) out.method = out.methodKey.toUpperCase();
+      return out;
+    }
+    function displayName() {
+      return (state.userName === "Listener" || state.userName === "Oyente") ? t("listener") : state.userName;
+    }
+
+    function i18nApply(root = document) {
+      root.querySelectorAll("[data-i18n]").forEach(el => { el.textContent = t(el.dataset.i18n); });
+      root.querySelectorAll("[data-i18n-html]").forEach(el => { el.innerHTML = t(el.dataset.i18nHtml); });
+      root.querySelectorAll("[data-i18n-ph]").forEach(el => { el.placeholder = t(el.dataset.i18nPh); });
+      root.querySelectorAll("[data-i18n-title]").forEach(el => { el.title = t(el.dataset.i18nTitle); });
+      root.querySelectorAll("[data-i18n-aria]").forEach(el => { el.setAttribute("aria-label", t(el.dataset.i18nAria)); });
+    }
+
+
+    // Heading / sub-line of the catalogue are stored as keys so they re-translate on switch.
+    function setHeading(key, vars) { state.heading = { key, vars }; renderHeading(); }
+    function renderHeading() {
+      if (!state.heading) return;
+      $("catalogHeading").textContent = t(state.heading.key, resolveVars(state.heading.vars));
+    }
+    function setSub(key, vars) { state.sub = { key, vars }; renderSub(); }
+    function renderSub() {
+      if (!state.sub) return;
+      $("catalogSub").textContent = t(state.sub.key, resolveVars(state.sub.vars));
+    }
+    function errMsgVars(error) {
+      return error && error.i18n ? { msgKey: error.i18n } : { msg: (error && error.message) || "" };
+    }
+
+    function fmtMoney(val) {
+      return `${state.currency}${val.toFixed(3)}`;
+    }
+
+    function updateWalletUI() {
+      $("walletBalance").textContent = fmtMoney(state.balance);
+      $("redeemAvailableText").textContent = fmtMoney(state.balance);
+      $("sessionEarnedText").textContent = t("session", { m: fmtMoney(state.sessionEarned) });
+      safeStorage.set("kiku_bal", state.balance.toFixed(4));
+    }
+
+    function applyUserUI() {
+      $("userNameDisplay").textContent = displayName();
+      $("userAvatar").textContent = displayName().charAt(0).toUpperCase();
+      $("profileNameInput").value = (state.userName === "Listener" || state.userName === "Oyente") ? "" : state.userName;
+      $("profileCurrencyInput").value = state.currency;
+      $("workerUrlInput").value = state.workerUrl;
+      updateWalletUI();
+    }
+
+    // 1. FETCH LATEST HITS FROM ITUNES SEARCH API
+    // Apple Search API: try normal fetch first, then JSONP as a fallback.
+    // JSONP also works when this page is opened locally as file:// and fetch
+    // is blocked by the browser's opaque local-file origin.
+    function loadItunesJsonp(url, timeoutMs = 12000) {
+      return new Promise((resolve, reject) => {
+        const callbackName = `kikuItunesCallback_${Date.now()}_${Math.random().toString(36).slice(2)}`;
+        const script = document.createElement("script");
+        let finished = false;
+        const cleanup = () => {
+          if (finished) return;
+          finished = true;
+          clearTimeout(timer);
+          script.remove();
+          try { delete window[callbackName]; } catch (_) { window[callbackName] = undefined; }
+        };
+        const timer = setTimeout(() => {
+          cleanup();
+          reject(Object.assign(new Error("timeout"), { i18n: "errTimeout" }));
+        }, timeoutMs);
+        window[callbackName] = data => {
+          cleanup();
+          resolve(data);
+        };
+        script.onerror = () => {
+          cleanup();
+          reject(Object.assign(new Error("unreachable"), { i18n: "errUnreach" }));
+        };
+        script.src = `${url}&callback=${callbackName}`;
+        document.head.appendChild(script);
+      });
+    }
+
+    async function loadItunesTracks(term = "top pop songs") {
+      setSub("subConnecting");
+      const url = `https://itunes.apple.com/search?term=${encodeURIComponent(term)}&media=music&entity=song&country=US&limit=30`;
+      let data;
+      try {
+        const controller = new AbortController();
+        const timer = setTimeout(() => controller.abort(), 9000);
+        try {
+          const res = await fetch(url, { signal: controller.signal, mode: "cors" });
+          if (!res.ok) throw new Error(`Apple API returned HTTP ${res.status}`);
+          data = await res.json();
+        } finally {
+          clearTimeout(timer);
+        }
+      } catch (fetchError) {
+        // CORS/file:// restrictions can block fetch even when Apple is reachable.
+        data = await loadItunesJsonp(url);
+      }
+
+      const tracks = (data.results || [])
+        .filter(item => item.previewUrl && item.trackName && item.artistName)
+        .map(item => ({
+          id: `itunes_${item.trackId}`,
+          title: item.trackName,
+          artist: item.artistName,
+          cover: (item.artworkUrl100 || "").replace("100x100", "400x400"),
+          audioUrl: item.previewUrl,
+          source: "iTunes 30s",
+          rate: 0.010
+        }));
+      if (!tracks.length) {
+        setSub("subNoPreviews", { term });
+      }
+      return tracks;
+    }
+
+    // 2. FETCH EXTENDED PUBLIC-DOMAIN MUSIC FROM INTERNET ARCHIVE
+    async function loadArchiveTracks(query = "jazz vinyl") {
+      setSub("subDigging");
+      const q = `(${query}) AND mediatype:audio AND format:"VBR MP3"`;
+      const searchUrl = `https://archive.org/advancedsearch.php?q=${encodeURIComponent(q)}&fl[]=identifier,title,creator&rows=12&page=1&output=json`;
+      const res = await fetch(searchUrl);
+      const data = await res.json();
+      const docs = data?.response?.docs || [];
+
+      const tracks = await Promise.all(
+        docs.slice(0, 10).map(async doc => {
+          try {
+            const metaRes = await fetch(`https://archive.org/metadata/${doc.identifier}/files`);
+            const meta = await metaRes.json();
+            const mp3 = (meta.result || []).find(f => f.name && f.name.toLowerCase().endsWith(".mp3"));
+            if (!mp3) return null;
+            return {
+              id: `ia_${doc.identifier}`,
+              title: doc.title || doc.identifier,
+              artist: Array.isArray(doc.creator) ? doc.creator[0] : (doc.creator || "Internet Archive Artist"),
+              cover: `https://archive.org/services/img/${doc.identifier}`,
+              audioUrl: `https://archive.org/download/${doc.identifier}/${encodeURIComponent(mp3.name)}`,
+              source: "Archive.org",
+              rate: 0.012
+            };
+          } catch (_) {
+            return null;
+          }
+        })
+      );
+      return tracks.filter(Boolean);
+    }
+
+    function renderTracks(list, emptyKey = "subEmpty") {
+      state.tracks = list;
+      const grid = $("tracksGrid");
+      grid.innerHTML = "";
+      if (!list.length) {
+        setSub(emptyKey);
+        return;
+      }
+      setSub("subReady", { n: list.length });
+
+      list.forEach((tr, idx) => {
+        const card = document.createElement("div");
+        card.className = "track-card" + (idx === state.currentIndex ? " playing" : "");
+        card.innerHTML = `
+          <div class="cover-wrap">
+            <img src="${escapeHTML(tr.cover)}" alt="" loading="lazy" onerror="this.src='data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22200%22 height=%22200%22%3E%3Crect width=%22200%22 height=%22200%22 fill=%22%231e1e28%22/%3E%3Ctext x=%2250%25%22 y=%2252%25%22 text-anchor=%22middle%22 fill=%22%231ed760%22 font-size=%2242%22%3E♫%3C/text%3E%3C/svg%3E'" />
+            <span class="payout-tag">+${state.currency}${(tr.rate * state.multiplier).toFixed(3)}/s</span>
+            <button class="play-fab">${idx === state.currentIndex && state.isPlaying ? "❚❚" : "▶"}</button>
+          </div>
+          <div class="track-title">${escapeHTML(tr.title)}</div>
+          <div class="track-artist">${escapeHTML(tr.artist)}</div>
+          <div class="track-meta">
+            <span>${escapeHTML(tr.source)}</span>
+            <span style="color:var(--green);" data-i18n="demoRate">${t("demoRate")}</span>
+          </div>
+        `;
+        card.addEventListener("click", () => playTrack(idx));
+        grid.appendChild(card);
+      });
+    }
+
+    function playTrack(idx) {
+      const track = state.tracks[idx];
+      if (!track) return;
+      state.currentIndex = idx;
+      state.baseRatePerSec = track.rate;
+      audio.src = track.audioUrl;
+      audio.play().then(() => {
+        state.isPlaying = true;
+        updatePlayerUI();
+        renderTracks(state.tracks);
+      }).catch(() => {
+        state.earnStatusKey = "blocked"; renderEarnStatus();
+      });
+    }
+
+    function updatePlayerUI() {
+      const track = state.tracks[state.currentIndex];
+      if (!track) return;
+      $("playerTitle").removeAttribute("data-i18n");
+      $("playerArtist").removeAttribute("data-i18n");
+      $("playerTitle").textContent = track.title;
+      $("playerArtist").textContent = `${track.artist} · ${track.source}`;
+      $("playerCover").src = track.cover;
+      $("playPauseBtn").textContent = state.isPlaying ? "❚❚" : "▶";
+      state.earnStatusKey = state.isPlaying ? "demoLive" : "paused";
+      renderRate();
+      renderEarnStatus();
+    }
+    function effRate() { return (state.baseRatePerSec * state.multiplier).toFixed(3); }
+    function renderRate() {
+      const r = state.currentIndex < 0 ? "0.008" : effRate();
+      $("walletRateLabel").textContent = t("rate", { c: state.currency, r });
+    }
+    function renderEarnStatus() {
+      $("earnLiveStatus").textContent = t(state.earnStatusKey || "standby", { c: state.currency, r: effRate() });
+    }
+
+    // REAL-TIME PER-SECOND WALLET PAYOUT LOOP
+    setInterval(() => {
+      if (state.isPlaying && !audio.paused) {
+        const tick = (state.baseRatePerSec * state.multiplier) / 4;
+        state.balance += tick;
+        state.sessionEarned += tick;
+        updateWalletUI();
+      }
+    }, 250);
+
+    audio.addEventListener("timeupdate", () => {
+      const cur = audio.currentTime || 0;
+      const dur = audio.duration || 30;
+      $("timeCurrent").textContent = formatTime(cur);
+      $("timeTotal").textContent = isFinite(dur) ? formatTime(dur) : t("live");
+      $("progressFill").style.width = `${Math.min(100, (cur / dur) * 100)}%`;
+    });
+
+    audio.addEventListener("ended", () => {
+      if (state.currentIndex + 1 < state.tracks.length) {
+        playTrack(state.currentIndex + 1);
+      } else {
+        state.isPlaying = false;
+        updatePlayerUI();
+      }
+    });
+
+    function formatTime(sec) {
+      const m = Math.floor(sec / 60);
+      const s = Math.floor(sec % 60);
+      return `${m}:${s < 10 ? "0" : ""}${s}`;
+    }
+
+    $("playPauseBtn").addEventListener("click", () => {
+      if (state.currentIndex < 0 && state.tracks.length) return playTrack(0);
+      if (audio.paused) {
+        audio.play();
+        state.isPlaying = true;
+      } else {
+        audio.pause();
+        state.isPlaying = false;
+      }
+      updatePlayerUI();
+      renderTracks(state.tracks);
+    });
+
+    $("nextBtn").addEventListener("click", () => {
+      if (!state.tracks.length) return;
+      playTrack((state.currentIndex + 1) % state.tracks.length);
+    });
+
+    $("prevBtn").addEventListener("click", () => {
+      if (!state.tracks.length) return;
+      playTrack((state.currentIndex - 1 + state.tracks.length) % state.tracks.length);
+    });
+
+    // 3. SPONSORED BANNERS: generated by the Cloudflare Worker (/ads).
+    async function renderAds(context = "music, listening and audio culture") {
+      const grid = $("adsGrid");
+      grid.innerHTML = `<div style="color:var(--text-muted);font-size:.85rem;padding:16px;" data-i18n="adLoading">${t("adLoading")}</div>`;
+      try {
+        const ads = (await window.KikuAds.loadAds(state.workerUrl, context, 1)).slice(0, 1);
+        if (!ads.length) throw new Error("No banner creative was returned");
+        grid.innerHTML = "";
+        ads.forEach(ad => {
+          const el = document.createElement("article");
+          el.className = "ad-card";
+          const image = document.createElement("div");
+          image.className = "ad-img";
+          if (ad.image && /^https:\/\/[^"'()\\s]+$/i.test(ad.image)) {
+            image.style.backgroundImage = `url("${ad.image}")`;
+            image.setAttribute("role", "img");
+            image.setAttribute("aria-label", ad.imageTitle || "Wikimedia Commons image");
+          }
+          const tier = document.createElement("span");
+          tier.className = "ad-tier";
+          tier.dataset.i18n = "adTier";
+          tier.textContent = t("adTier");
+          image.appendChild(tier);
+
+          if (ad.imagePageUrl) {
+            const credit = document.createElement("a");
+            credit.className = "ad-image-credit";
+            credit.href = ad.imagePageUrl;
+            credit.target = "_blank";
+            credit.rel = "noopener noreferrer";
+            credit.textContent = "Wikimedia Commons";
+            credit.title = [ad.imageTitle, ad.imageArtist, ad.imageLicense].filter(Boolean).join(" · ");
+            image.appendChild(credit);
+          }
+
+          const cleanBannerText = value => String(value || "").replace(/\s{2,}/g, " ").trim();
+          const body = document.createElement("div");
+          body.className = "ad-body";
+          const sponsor = document.createElement("div");
+          sponsor.className = "ad-sponsor";
+          if (ad.sponsor) sponsor.textContent = cleanBannerText(ad.sponsor);
+          else { sponsor.dataset.i18n = "adSponsor"; sponsor.textContent = t("adSponsor"); }
+          const headline = document.createElement("div");
+          headline.className = "ad-title";
+          if (ad.headline) headline.textContent = cleanBannerText(ad.headline);
+          else { headline.dataset.i18n = "adHeadline"; headline.textContent = t("adHeadline"); }
+          const copy = document.createElement("div");
+          copy.className = "ad-copy";
+          if (ad.tagline) copy.textContent = cleanBannerText(ad.tagline);
+          else { copy.dataset.i18n = "adTagline"; copy.textContent = t("adTagline"); }
+          const cta = document.createElement("div");
+          cta.className = "ad-cta";
+          if (ad.cta) cta.textContent = cleanBannerText(ad.cta);
+          else { cta.dataset.i18n = "adCta"; cta.textContent = t("adCta"); }
+          body.append(sponsor, headline, copy, cta);
+          el.append(image, body);
+          grid.appendChild(el);
+        });
+      } catch (error) {
+        grid.innerHTML = `<div class="ad-card" style="padding:18px;grid-column:1/-1">
+          <div class="ad-body">
+            <div class="ad-sponsor" data-i18n="adErrSponsor">${t("adErrSponsor")}</div>
+            <div class="ad-title" data-i18n="adErrTitle">${t("adErrTitle")}</div>
+            <div class="ad-copy" data-i18n="adErrCopy">${t("adErrCopy")}</div>
+          </div>
+        </div>`;
+        console.warn("KIKU banner generation:", error);
+      }
+    }
+
+    // 4. REAL-TIME LIVE CHAT (ONLINE LISTENERS + POLLINATIONS WORKER)
+    const ONLINE_PEERS = [
+      { name: "Kenji_Tokyo", key: "peer1" },
+      { name: "Sofia_MAD", key: "peer2" },
+      { name: "Mina_Seoul", key: "peer3" },
+      { name: "Lucas_BER", key: "peer4" }
+    ];
+
+    // Chat log keeps keys for system/peer messages so they re-translate; AI replies stay as received.
+    state.chatLog = [];
+    function chatMsgEl(entry) {
+      const div = document.createElement("div");
+      div.className = `msg ${entry.type}`;
+      const time = entry.time.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+      const text = entry.textKey ? t(entry.textKey, resolveVars(entry.vars)) : entry.text;
+      div.innerHTML = `<div class="msg-author"><span>${escapeHTML(entry.author)}</span><span>${time}</span></div><div>${escapeHTML(text)}</div>`;
+      return div;
+    }
+    function appendChatMessage(author, text, type = "peer", opts = {}) {
+      const entry = { author, text, type, time: new Date(), textKey: opts.textKey || null, vars: opts.vars || null, authorIsUser: !!opts.authorIsUser };
+      state.chatLog.push(entry);
+      const feed = $("chatFeed");
+      feed.appendChild(chatMsgEl(entry));
+      feed.scrollTop = feed.scrollHeight;
+    }
+    function renderChat() {
+      const feed = $("chatFeed");
+      feed.innerHTML = "";
+      state.chatLog.forEach(entry => {
+        if (entry.authorIsUser) entry.author = displayName();
+        feed.appendChild(chatMsgEl(entry));
+      });
+      if (state.pendingEl) feed.appendChild(state.pendingEl);
+      feed.scrollTop = feed.scrollHeight;
+    }
+    function renderOnline() {
+      $("onlineCount").textContent = t("online", { n: (state.online || 1428).toLocaleString() });
+    }
+
+    // Simulate live community messages & fluctuating online counter
+    let peerIdx = 0;
+    setInterval(() => {
+      state.online = 1410 + Math.floor(Math.random() * 65);
+      renderOnline();
+      if (Math.random() > 0.55) {
+        const p = ONLINE_PEERS[peerIdx % ONLINE_PEERS.length];
+        peerIdx++;
+        appendChatMessage(p.name, "", "peer", { textKey: p.key });
+      }
+    }, 9000);
+
+    $("chatForm").addEventListener("submit", async e => {
+      e.preventDefault();
+      const input = $("chatInput");
+      const message = input.value.trim();
+      if (!message) { input.focus(); return; }
+      const sendButton = $("chatForm").querySelector('button[type="submit"]');
+      if (sendButton.disabled) return;
+      sendButton.disabled = true;
+      sendButton.removeAttribute("data-i18n");
+      sendButton.textContent = "…";
+      input.value = "";
+      appendChatMessage(displayName(), message, "me", { authorIsUser: true });
+      state.chatHistory.push({ role: "user", content: message });
+
+      const currentTrack = state.tracks[state.currentIndex]
+        ? `${state.tracks[state.currentIndex].title} by ${state.tracks[state.currentIndex].artist}`
+        : t("browsing");
+      const pending = document.createElement("div");
+      pending.className = "msg ai";
+      pending.innerHTML = `<div class="msg-author"><span>DJ Ren · AI</span><span data-i18n="typing">${t("typing")}</span></div><div data-i18n="thinking">${t("thinking")}</div>`;
+      state.pendingEl = pending;
+      $("chatFeed").appendChild(pending);
+      $("chatFeed").scrollTop = $("chatFeed").scrollHeight;
+
+      try {
+        const base = (state.workerUrl || DEFAULT_WORKER_URL).replace(/\/+$/, "");
+        if (!base) throw new Error("Cloudflare Worker URL is not configured");
+        const controller = new AbortController();
+        const timer = setTimeout(() => controller.abort(), 30000);
+        let response;
+        try {
+          response = await fetch(`${base}/chat`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json", "Accept": "application/json" },
+            body: JSON.stringify({
+              messages: state.chatHistory.slice(-10),
+              track: currentTrack,
+              user: displayName(),
+              lang: state.lang
+            }),
+            signal: controller.signal
+          });
+        } finally {
+          clearTimeout(timer);
+        }
+        const data = await response.json().catch(() => ({}));
+        if (!response.ok || !data.reply) {
+          const detail = data?.error?.message || `Worker returned HTTP ${response.status}`;
+          throw new Error(detail);
+        }
+        const reply = String(data.reply).slice(0, 500);
+        pending.remove(); state.pendingEl = null;
+        state.chatHistory.push({ role: "assistant", content: reply });
+        appendChatMessage(data.botUser || "DJ Ren · AI Host", reply, "ai");
+        sendButton.disabled = false;
+        sendButton.dataset.i18n = "send";
+        sendButton.textContent = t("send");
+        input.focus();
+      } catch (error) {
+        pending.remove(); state.pendingEl = null;
+        const vars = error?.name === "AbortError"
+          ? { reasonKey: "chatTimeout" }
+          : (error?.message ? { reason: error.message } : { reasonKey: "chatUnknown" });
+        appendChatMessage("DJ Ren · AI Host", "", "ai", { textKey: "chatFail", vars });
+        console.warn("KIKU DJ Ren Worker:", error);
+        sendButton.disabled = false;
+        sendButton.dataset.i18n = "send";
+        sendButton.textContent = t("send");
+        input.focus();
+      }
+    });
+
+    // 5. NAVIGATION & HYBRID SEARCH (ITUNES + ARCHIVE.ORG)
+    async function switchFeed(feedType) {
+      document.querySelectorAll(".nav-btn").forEach(b => b.classList.toggle("active", b.dataset.feed === feedType));
+      if (feedType === "hits") {
+        setHeading("headHits");
+        try {
+          const tracks = await loadItunesTracks("top pop songs");
+          renderTracks(tracks, "subEmptyApple");
+        } catch (error) {
+          state.tracks = [];
+          $("tracksGrid").innerHTML = "";
+          setSub("subItunesFail", errMsgVars(error));
+        }
+      } else if (feedType === "electronic") {
+        setHeading("headElec");
+        try {
+          const tracks = await loadItunesTracks("electronic dance music");
+          renderTracks(tracks, "subEmptyElec");
+        } catch (error) {
+          state.tracks = [];
+          $("tracksGrid").innerHTML = "";
+          setSub("subItunesFail", errMsgVars(error));
+        }
+      } else if (feedType === "archive_jazz") {
+        setHeading("headJazz");
+        renderTracks(await loadArchiveTracks("jazz 78rpm swing"));
+      } else if (feedType === "archive_lofi") {
+        setHeading("headLofi");
+        renderTracks(await loadArchiveTracks("classical piano symphony"));
+      } else if (feedType === "archive_live") {
+        setHeading("headLive");
+        renderTracks(await loadArchiveTracks("live concert acoustic"));
+      }
+    }
+
+    document.querySelectorAll(".nav-btn").forEach(btn => {
+      btn.addEventListener("click", () => switchFeed(btn.dataset.feed));
+    });
+
+    async function runHybridSearch() {
+      const q = $("searchInput").value.trim();
+      if (!q) return;
+      setHeading("headSearch", { q });
+      setSub("subSearching");
+      const [itTracks, iaTracks] = await Promise.all([
+        loadItunesTracks(q),
+        loadArchiveTracks(q)
+      ]);
+      renderTracks([...itTracks.slice(0, 10), ...iaTracks.slice(0, 6)]);
+      renderAds(q);
+    }
+
+    $("searchBtn").addEventListener("click", runHybridSearch);
+    $("searchInput").addEventListener("keydown", e => { if (e.key === "Enter") runHybridSearch(); });
+
+    // 6. MODALS (HELP, PROFILE, REDEEM)
+    function openModal(id) { $(id).classList.add("open"); }
+    function closeModal(id) { $(id).classList.remove("open"); }
+
+    $("openHelpBtn").addEventListener("click", () => openModal("helpModal"));
+    $("openProfileBtn").addEventListener("click", () => openModal("profileModal"));
+    $("openRedeemBtn").addEventListener("click", () => {
+      $("redeemAmountInput").value = state.balance.toFixed(2);
+      openModal("redeemModal");
+    });
+
+    document.querySelectorAll("[data-close]").forEach(el => {
+      el.addEventListener("click", () => closeModal(el.dataset.close));
+    });
+
+    $("saveProfileBtn").addEventListener("click", () => {
+      const newName = $("profileNameInput").value.trim() || "Listener";
+      state.userName = newName;
+      state.currency = $("profileCurrencyInput").value;
+      state.workerUrl = $("workerUrlInput").value.trim() || DEFAULT_WORKER_URL;
+      safeStorage.set("kiku_user", state.userName);
+      safeStorage.set("kiku_curr", state.currency);
+      safeStorage.set("kiku_worker", state.workerUrl);
+      applyUserUI();
+      renderChat();
+      renderTracks(state.tracks);
+      renderAds();
+      closeModal("profileModal");
+    });
+
+    // REDEEM PAYMENT METHODS (CARD, BANK, STRIPE, PAYPAL)
+    const METHOD_META = {
+      card: { labelKey: "fCard", placeholder: "4532 •••• •••• 8891" },
+      bank: { labelKey: "fBank", placeholder: "ES91 2100 0418 4502 0005 1332" },
+      stripe: { labelKey: "fStripe", placeholder: "acct_1Q9x... or you@domain.com" },
+      paypal: { labelKey: "fPaypal", placeholder: "you@paypal.com" }
+    };
+    function renderMethodField() {
+      $("methodFieldLabel").textContent = t(METHOD_META[state.selectedMethod].labelKey);
+      $("methodFieldInput").placeholder = METHOD_META[state.selectedMethod].placeholder;
+    }
+    function setRedeemFeedback(key, vars, color) {
+      state.redeemFeedback = key ? { key, vars, color } : null;
+      renderRedeemFeedback();
+    }
+    function renderRedeemFeedback() {
+      const el = $("redeemFeedback");
+      const f = state.redeemFeedback;
+      if (!f) { el.textContent = ""; return; }
+      el.style.color = f.color;
+      el.textContent = t(f.key, resolveVars(f.vars));
+    }
+
+    document.querySelectorAll(".method-tab").forEach(tab => {
+      tab.addEventListener("click", () => {
+        document.querySelectorAll(".method-tab").forEach(t => t.classList.remove("active"));
+        tab.classList.add("active");
+        state.selectedMethod = tab.dataset.method;
+        renderMethodField();
+      });
+    });
+
+    $("confirmRedeemBtn").addEventListener("click", () => {
+      const amt = parseFloat($("redeemAmountInput").value);
+      const dest = $("methodFieldInput").value.trim();
+      if (!dest) { setRedeemFeedback("redNeedDest", null, "#f87171"); return; }
+      if (isNaN(amt) || amt <= 0 || amt > state.balance) { setRedeemFeedback("redTooMuch", null, "#f87171"); return; }
+      state.balance -= amt;
+      updateWalletUI();
+      const rv = { amt: fmtMoney(amt), method: state.selectedMethod.toUpperCase() };
+      setRedeemFeedback("redOk", rv, "var(--green)");
+      appendChatMessage("KIKU Treasury", "", "ai", { textKey: "treasury", vars: Object.assign({ name: displayName() }, rv) });
+    });
+
+    // LANGUAGE SWITCH
+    function applyLang() {
+      document.documentElement.lang = state.lang;
+      document.title = t("docTitle");
+      $("flagEN").classList.toggle("on", state.lang === "en");
+      $("flagES").classList.toggle("on", state.lang === "es");
+      $("langToggle").setAttribute("aria-pressed", state.lang === "es" ? "true" : "false");
+      i18nApply();
+      applyUserUI();
+      renderHeading();
+      renderSub();
+      renderRate();
+      renderEarnStatus();
+      renderMethodField();
+      renderRedeemFeedback();
+      renderOnline();
+      renderChat();
+      const sendBtn = $("chatSendBtn");
+      if (sendBtn.disabled) sendBtn.textContent = "…";
+    }
+    $("langToggle").addEventListener("click", () => {
+      state.lang = state.lang === "en" ? "es" : "en";
+      safeStorage.set("kiku_lang", state.lang);
+      applyLang();
+    });
+
+    // INITIALIZE APP
+    state.earnStatusKey = "standby";
+    appendChatMessage("DJ Ren · AI Host", "", "ai", { textKey: "welcome" });
+    applyLang();
+    // Load the Latest Global Hits immediately on startup.
+    // A visible timeout/error message is preferable to a permanent loading state.
+    setHeading("headHits");
+    setSub("subConnecting");
+    void (async () => {
+      try {
+        await switchFeed("hits");
+        if (!state.tracks.length) {
+          await new Promise(resolve => setTimeout(resolve, 1400));
+          if (!state.tracks.length) await switchFeed("hits");
+        }
+      } catch (error) {
+        console.error("KIKU startup catalogue error:", error);
+        setSub("subLoadFail", error && error.message ? errMsgVars(error) : { msgKey: "subLoadFailDef" });
+      }
+    })();
+    renderAds();
+    if ("serviceWorker" in navigator) addEventListener("load", () => navigator.serviceWorker.register("kiku-sw.js").catch(() => {}));
+  </script>
+</body>
+</html>
