@@ -1578,6 +1578,9 @@
     };
 
     function detectLang() {
+      // A shared link can carry the sender's language (?lang=es)
+      const fromLink = (new URLSearchParams(location.search).get("lang") || "").toLowerCase();
+      if (fromLink === "en" || fromLink === "es") return fromLink;
       const saved = safeStorage.get("kiku_lang", null);
       if (saved === "en" || saved === "es") return saved;
       return (navigator.language || "en").toLowerCase().startsWith("es") ? "es" : "en";
@@ -1849,7 +1852,7 @@
     const KIKU_URL = "https://easylandx.github.io/kiku/";
     function isPhone() { return /Android|iPhone|iPad|iPod/i.test(navigator.userAgent) || (navigator.maxTouchPoints > 1 && /Mac/i.test(navigator.platform)); }
     function shareTrackOnWhatsApp(tr) {
-      const link = `${KIKU_URL}?q=${encodeURIComponent(`${tr.title} ${tr.artist}`.slice(0, 120))}`;
+      const link = `${KIKU_URL}?q=${encodeURIComponent(`${tr.title} ${tr.artist}`.slice(0, 120))}&lang=${state.lang}`;
       const text = `${tr.title} — ${tr.artist}\n${t("shareMsg")}\n${link}`;
       if (isPhone()) window.location.href = `whatsapp://send?text=${encodeURIComponent(text)}`;
       else window.open(`https://web.whatsapp.com/send?text=${encodeURIComponent(text)}`, "_blank", "noopener");
