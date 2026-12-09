@@ -1250,7 +1250,7 @@
   <div class="modal-backdrop" id="profileModal">
     <div class="modal">
       <button class="modal-close" data-close="profileModal">✕</button>
-      <h2 data-i18n="profH">Listener Profile & Worker Settings</h2>
+      <h2 data-i18n="profH">Listener Profile</h2>
       <p data-i18n="profP">Personalize your display name for the live chat and demo wallet display.</p>
       <div class="field">
         <label data-i18n="lblName">Your Display Name</label>
@@ -1263,10 +1263,6 @@
           <option value="$">USD ($)</option>
           <option value="¥">JPY (¥)</option>
         </select>
-      </div>
-      <div class="field">
-        <label data-i18n="lblWorker">Cloudflare Pollinations Worker URL</label>
-        <input id="workerUrlInput" type="text" placeholder="https://kiku.paniaguai.workers.dev/" />
       </div>
       <button class="btn-primary-full" id="saveProfileBtn" data-i18n="saveProf">Save Profile</button>
     </div>
@@ -1513,7 +1509,7 @@
         helpL3: "<strong>Hybrid Catalog:</strong> Discover the newest chart hits via 30-second iTunes previews and dive into full-length public-domain recordings from Internet Archive.",
         helpL4: "<strong>Instant Multi-Rail Redemption:</strong> Cash out your accumulated listening dividends to Credit Card, Bank IBAN, Stripe, or PayPal.",
         gotIt: "Got It — Start Earning",
-        profH: "Listener Profile & Worker Settings",
+        profH: "Listener Profile",
         profP: "Personalize your display name for the live chat and demo wallet display.",
         lblName: "Your Display Name",
         namePh: "e.g. Iván",
@@ -1633,7 +1629,7 @@
         helpL3: "<strong>Catálogo híbrido:</strong> Descubre los últimos éxitos con previews de 30 segundos de iTunes y sumérgete en grabaciones completas de dominio público de Internet Archive.",
         helpL4: "<strong>Canje instantáneo multicanal:</strong> Cobra tus dividendos de escucha acumulados en tarjeta de crédito, IBAN bancario, Stripe o PayPal.",
         gotIt: "Entendido — Empezar a ganar",
-        profH: "Perfil de oyente y ajustes del worker",
+        profH: "Perfil de oyente",
         profP: "Personaliza tu nombre para el chat en vivo y la cartera demo.",
         lblName: "Tu nombre visible",
         namePh: "p. ej. Iván",
@@ -1783,7 +1779,6 @@
       $("userAvatar").textContent = displayName().charAt(0).toUpperCase();
       $("profileNameInput").value = (state.userName === "Listener" || state.userName === "Oyente") ? "" : state.userName;
       $("profileCurrencyInput").value = state.currency;
-      $("workerUrlInput").value = state.workerUrl;
       updateWalletUI();
     }
 
@@ -2415,10 +2410,8 @@
       const newName = $("profileNameInput").value.trim() || "Listener";
       state.userName = newName;
       state.currency = $("profileCurrencyInput").value;
-      state.workerUrl = $("workerUrlInput").value.trim() || DEFAULT_WORKER_URL;
       safeStorage.set("kiku_user", state.userName);
       safeStorage.set("kiku_curr", state.currency);
-      safeStorage.set("kiku_worker", state.workerUrl);
       applyUserUI();
       renderChat();
       renderTracks(state.tracks);
