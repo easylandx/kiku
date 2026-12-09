@@ -1703,8 +1703,9 @@
       electronic: { en: "Electronic & EDM", es: "Electrónica y EDM", ids: [7, 17], terms: ["electronic dance edm hits"], arch: "electronic synth ambient" },
       latin:      { en: "Latin", es: "Latino", ids: [12], terms: ["reggaeton latin hits"], arch: "latin musica tropical" },
       country:    { en: "Country & Folk", es: "Country y Folk", ids: [6], terms: ["country hits", "folk acoustic"], arch: "country bluegrass folk" },
-      jazz:       { en: "Jazz & Blues", es: "Jazz y Blues", ids: [11, 2], terms: ["jazz classics", "blues classics"], arch: "jazz blues 78rpm swing" },
-      classical:  { en: "Classical", es: "Clásica", ids: [5], terms: ["classical piano orchestra"], arch: "classical piano symphony" },
+      jazz:       { en: "Jazz", es: "Jazz", hidden: true, ids: [11], terms: ["jazz standards", "bebop", "swing jazz"], arch: "jazz 78rpm swing bebop" },
+      jazzblues:  { en: "Jazz & Blues", es: "Jazz y Blues", ids: [11, 2], terms: ["jazz standards", "blues classics"], arch: "jazz blues 78rpm swing" },
+      classical:  { en: "Classical", es: "Clásica", ids: [5], terms: ["classical piano", "symphony orchestra", "beethoven mozart bach"], arch: "classical piano symphony orchestra" },
       metal:      { en: "Metal", es: "Metal", ids: [1153], terms: ["heavy metal hits"], arch: "heavy metal" },
       indie:      { en: "Indie & Alternative", es: "Indie y Alternativo", ids: [20], terms: ["indie alternative hits"], arch: "indie alternative" },
       reggae:     { en: "Reggae & Dancehall", es: "Reggae y Dancehall", ids: [24], terms: ["reggae dancehall hits"], arch: "reggae dub" },
@@ -1720,7 +1721,7 @@
       const sel = $("genreSelect");
       const cur = sel.value;
       sel.innerHTML = `<option value="">${t("genrePh")}</option>` +
-        Object.keys(GENRES).map(k => `<option value="${k}">${escapeHTML(genreName(k))}</option>`).join("");
+        Object.keys(GENRES).filter(k => !GENRES[k].hidden).map(k => `<option value="${k}">${escapeHTML(genreName(k))}</option>`).join("");
       sel.value = cur && GENRES[cur] ? cur : "";
     }
     function mapItunesItem(item, label) {
