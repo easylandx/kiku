@@ -847,6 +847,12 @@
       border-radius: 8px;
       font-size: 0.9rem;
     }
+    .amount-wrap { position: relative; display: flex; }
+    .amount-wrap input { width: 100%; padding-left: 30px; }
+    .amount-sym {
+      position: absolute; left: 12px; top: 50%; transform: translateY(-50%);
+      color: var(--green); font-weight: 800; font-size: 0.9rem; pointer-events: none;
+    }
     .method-tabs {
       display: grid;
       grid-template-columns: repeat(4, 1fr);
@@ -1256,14 +1262,6 @@
         <label data-i18n="lblName">Your Display Name</label>
         <input id="profileNameInput" type="text" maxlength="28" placeholder="e.g. Iván" data-i18n-ph="namePh" />
       </div>
-      <div class="field">
-        <label data-i18n="lblCur">Preferred Payout Currency Display</label>
-        <select id="profileCurrencyInput">
-          <option value="€">EUR (€)</option>
-          <option value="$">USD ($)</option>
-          <option value="¥">JPY (¥)</option>
-        </select>
-      </div>
       <button class="btn-primary-full" id="saveProfileBtn" data-i18n="saveProf">Save Profile</button>
     </div>
   </div>
@@ -1292,7 +1290,7 @@
 
       <div class="field">
         <label data-i18n="lblAmt">Amount to Redeem</label>
-        <input id="redeemAmountInput" type="number" step="0.01" min="0.50" value="1.50" />
+        <div class="amount-wrap"><span class="amount-sym" id="redeemAmountSym">$</span><input id="redeemAmountInput" type="text" inputmode="decimal" autocomplete="off" value="1.50" /></div>
       </div>
 
       <button class="btn-primary-full" id="confirmRedeemBtn" data-i18n="simRedeem">Simulate Redemption</button>
@@ -1381,7 +1379,6 @@
     const state = {
       walletTs: wallet0 ? wallet0.ts : 0,
       userName: safeStorage.get("kiku_user", "Listener") || "Listener",
-      currency: safeStorage.get("kiku_curr", "€") || "€",
       workerUrl: safeStorage.get("kiku_worker", DEFAULT_WORKER_URL) || DEFAULT_WORKER_URL,
       balance: wallet0 ? wallet0.bal : 1.5,
       sessionEarned: 0,
@@ -1661,6 +1658,19 @@
       return (navigator.language || "en").toLowerCase().startsWith("es") ? "es" : "en";
     }
     state.lang = detectLang();
+    // English shows $4.981, Spanish shows €4,981
+    Object.defineProperty(state, "currency", { get() { return state.lang === "es" ? "€" : "$"; } });
+    // Accepts 4.98 or 4,98 (and 1.234,56 / 1,234.56)
+    function parseAmt(str) {
+      str = String(str || "").replace(/[^\d.,]/g, "");
+      const i = Math.max(str.lastIndexOf(","), str.lastIndexOf("."));
+      if (i < 0) return parseFloat(str);
+      return parseFloat(str.slice(0, i).replace(/[.,]/g, "") + "." + str.slice(i + 1));
+    }
+    function fmtNum(val, d) {
+      const str = Number(val).toFixed(d);
+      return state.lang === "es" ? str.replace(".", ",") : str;
+    }
 
     function t(key, vars) {
       let str = (I18N[state.lang] && I18N[state.lang][key]);
@@ -1708,7 +1718,7 @@
     }
 
     function fmtMoney(val) {
-      return `${state.currency}${val.toFixed(3)}`;
+      return `${state.currency}${fmtNum(val, 2)}`;
     }
 
     function fmtDur(sec) {
@@ -1778,7 +1788,6 @@
       $("userNameDisplay").textContent = displayName();
       $("userAvatar").textContent = displayName().charAt(0).toUpperCase();
       $("profileNameInput").value = (state.userName === "Listener" || state.userName === "Oyente") ? "" : state.userName;
-      $("profileCurrencyInput").value = state.currency;
       updateWalletUI();
     }
 
@@ -2001,7 +2010,7 @@
         card.innerHTML = `
           <div class="cover-wrap">
             <img src="${escapeHTML(tr.cover)}" alt="" loading="lazy" onerror="this.src='data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22200%22 height=%22200%22%3E%3Crect width=%22200%22 height=%22200%22 fill=%22%231e1e28%22/%3E%3Ctext x=%2250%25%22 y=%2252%25%22 text-anchor=%22middle%22 fill=%22%231ed760%22 font-size=%2242%22%3E♫%3C/text%3E%3C/svg%3E'" />
-            <span class="payout-tag">+${state.currency}${(tr.rate * state.multiplier).toFixed(3)}/s</span>
+            <span class="payout-tag">+${state.currency}${fmtNum(tr.rate * state.multiplier, 2)}/s</span>
             <button class="play-fab">${idx === state.currentIndex && state.isPlaying ? "❚❚" : "▶"}</button>
           </div>
           <div class="track-title">${escapeHTML(tr.title)}</div>
@@ -2046,9 +2055,9 @@
       renderRate();
       renderEarnStatus();
     }
-    function effRate() { return (state.baseRatePerSec * state.multiplier).toFixed(3); }
+    function effRate() { return fmtNum(state.baseRatePerSec * state.multiplier, 2); }
     function renderRate() {
-      const r = state.currentIndex < 0 ? "0.008" : effRate();
+      const r = state.currentIndex < 0 ? fmtNum(0.008, 2) : effRate();
       $("walletRateLabel").textContent = t("rate", { c: state.currency, r });
     }
     function renderEarnStatus() {
@@ -2398,7 +2407,8 @@
     $("openHelpBtn").addEventListener("click", () => openModal("helpModal"));
     $("openProfileBtn").addEventListener("click", () => openModal("profileModal"));
     $("openRedeemBtn").addEventListener("click", () => {
-      $("redeemAmountInput").value = state.balance.toFixed(2);
+      $("redeemAmountSym").textContent = state.currency;
+      $("redeemAmountInput").value = fmtNum(Math.floor(state.balance * 100 + 1e-9) / 100, 2);
       openModal("redeemModal");
     });
 
@@ -2409,9 +2419,7 @@
     $("saveProfileBtn").addEventListener("click", () => {
       const newName = $("profileNameInput").value.trim() || "Listener";
       state.userName = newName;
-      state.currency = $("profileCurrencyInput").value;
       safeStorage.set("kiku_user", state.userName);
-      safeStorage.set("kiku_curr", state.currency);
       applyUserUI();
       renderChat();
       renderTracks(state.tracks);
@@ -2452,7 +2460,7 @@
     });
 
     $("confirmRedeemBtn").addEventListener("click", () => {
-      const amt = parseFloat($("redeemAmountInput").value);
+      const amt = parseAmt($("redeemAmountInput").value);
       const dest = $("methodFieldInput").value.trim();
       if (!dest) { setRedeemFeedback("redNeedDest", null, "#f87171"); return; }
       if (isNaN(amt) || amt <= 0 || amt > state.balance) { setRedeemFeedback("redTooMuch", null, "#f87171"); return; }
@@ -2475,6 +2483,9 @@
       i18nApply();
       applyUserUI();
       renderGenreSelect();
+      $("redeemAmountSym").textContent = state.currency;
+      { const ra = parseAmt($("redeemAmountInput").value); if (isFinite(ra)) $("redeemAmountInput").value = fmtNum(ra, 2); }
+      if (state.tracks && state.tracks.length) renderTracks(state.tracks);
       updateWalletUI();
       renderHeading();
       renderSub();
