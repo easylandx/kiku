@@ -357,6 +357,13 @@
     }
     .section-head h2 { font-size: 1.15rem; }
     .section-sub { font-size: 0.78rem; color: var(--text-muted); }
+    .head-right { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; justify-content: flex-end; }
+    .genre-select {
+      background: rgba(12, 38, 64, 0.9); color: #fff; border: 1px solid rgba(212, 175, 55, 0.6); border-radius: 999px;
+      padding: 7px 14px; font-size: 0.85rem; font-weight: 700; cursor: pointer; outline: none; max-width: 100%;
+    }
+    .genre-select option { background: #0F2A44; color: #fff; }
+    @media (max-width: 520px) { .head-right { width: 100%; justify-content: space-between; } }
 
     /* SPONSORED ADS GRID (WIKIMEDIA + POLLINATIONS) */
     .ads-grid {
@@ -1099,17 +1106,21 @@
           <span data-i18n="navHits">🔥 Latest Global Hits</span>
           <span class="tag-source">iTunes</span>
         </button>
+        <button class="nav-btn" data-feed="genre:pop">
+          <span data-i18n="navPop">🎤 Pop</span>
+          <span class="tag-source">iTunes + Archive</span>
+        </button>
         <button class="nav-btn" data-feed="electronic">
           <span data-i18n="navElec">⚡ Electronic & Synth</span>
           <span class="tag-source">iTunes</span>
         </button>
-        <button class="nav-btn" data-feed="archive_jazz">
-          <span data-i18n="navJazz">🎷 Vintage Jazz & Vinyl</span>
-          <span class="tag-source">Archive</span>
+        <button class="nav-btn" data-feed="genre:jazz">
+          <span data-i18n="navJazz">🎷 Jazz</span>
+          <span class="tag-source">iTunes + Archive</span>
         </button>
-        <button class="nav-btn" data-feed="archive_lofi">
-          <span data-i18n="navLofi">🌙 Classical & Ambient</span>
-          <span class="tag-source">Archive</span>
+        <button class="nav-btn" data-feed="genre:classical">
+          <span data-i18n="navLofi">🎻 Classical</span>
+          <span class="tag-source">iTunes + Archive</span>
         </button>
         <button class="nav-btn" data-feed="archive_live">
           <span data-i18n="navLive">🎸 Live Concerts & Indie</span>
@@ -1133,7 +1144,10 @@
 
       <div class="section-head">
         <h2 id="catalogHeading">Latest Chart Hits (30s Instant Payout Previews)</h2>
-        <span class="section-sub" id="catalogSub">Loading tracks...</span>
+        <div class="head-right">
+          <select id="genreSelect" class="genre-select" aria-label="Genre"></select>
+          <span class="section-sub" id="catalogSub">Loading tracks...</span>
+        </div>
       </div>
       <div class="tracks-grid" id="tracksGrid"></div>
     </main>
@@ -1330,8 +1344,11 @@
         channels: "Channels",
         navHits: "🔥 Latest Global Hits",
         navElec: "⚡ Electronic & Synth",
-        navJazz: "🎷 Vintage Jazz & Vinyl",
-        navLofi: "🌙 Classical & Ambient",
+        navPop: "🎤 Pop",
+        navJazz: "🎷 Jazz",
+        navLofi: "🎻 Classical",
+        genrePh: "🎚️ Genre…",
+        headGenre: "{g} · iTunes charts first, then Internet Archive",
         navLive: "🎸 Live Concerts & Indie",
         pools: "Active Dividend Pools",
         pool1: "Consumer Brands: <span>45% Pool</span>",
@@ -1438,8 +1455,11 @@
         channels: "Canales",
         navHits: "🔥 Últimos éxitos globales",
         navElec: "⚡ Electrónica y synth",
-        navJazz: "🎷 Jazz clásico y vinilos",
-        navLofi: "🌙 Clásica y ambient",
+        navPop: "🎤 Pop",
+        navJazz: "🎷 Jazz",
+        navLofi: "🎻 Clásica",
+        genrePh: "🎚️ Género…",
+        headGenre: "{g} · primero listas de iTunes, luego Internet Archive",
         navLive: "🎸 Conciertos en vivo e indie",
         pools: "Fondos de dividendos activos",
         pool1: "Marcas de consumo: <span>Fondo 45%</span>",
@@ -1551,6 +1571,7 @@
     function resolveVars(vars) {
       if (!vars) return vars;
       const out = Object.assign({}, vars);
+      if (out.genreKey) out.g = genreName(out.genreKey);
       if (out.msgKey) out.msg = t(out.msgKey);
       if (out.reasonKey) out.reason = t(out.reasonKey);
       if (out.methodKey) out.method = out.methodKey.toUpperCase();
@@ -1637,9 +1658,9 @@
       });
     }
 
-    async function loadItunesTracks(term = "top pop songs") {
+    async function loadItunesTracks(term = "top pop songs", limit = 30) {
       setSub("subConnecting");
-      const url = `https://itunes.apple.com/search?term=${encodeURIComponent(term)}&media=music&entity=song&country=US&limit=30`;
+      const url = `https://itunes.apple.com/search?term=${encodeURIComponent(term)}&media=music&entity=song&country=US&limit=${limit}`;
       let data;
       try {
         const controller = new AbortController();
@@ -1673,11 +1694,98 @@
       return tracks;
     }
 
+    // GENRES: iTunes top charts first, Internet Archive recordings after
+    const GENRES = {
+      pop:        { en: "Pop", es: "Pop", ids: [14], terms: ["pop hits"], arch: "pop vocal popular songs" },
+      hiphop:     { en: "Hip-Hop & Rap", es: "Hip-Hop y Rap", ids: [18], terms: ["hip hop rap hits"], arch: "hip hop rap" },
+      rock:       { en: "Rock", es: "Rock", ids: [21], terms: ["rock hits"], arch: "rock band live" },
+      rnb:        { en: "R&B & Soul", es: "R&B y Soul", ids: [15], terms: ["r&b soul hits"], arch: "soul rhythm and blues" },
+      electronic: { en: "Electronic & EDM", es: "Electrónica y EDM", ids: [7, 17], terms: ["electronic dance edm hits"], arch: "electronic synth ambient" },
+      latin:      { en: "Latin", es: "Latino", ids: [12], terms: ["reggaeton latin hits"], arch: "latin musica tropical" },
+      country:    { en: "Country & Folk", es: "Country y Folk", ids: [6], terms: ["country hits", "folk acoustic"], arch: "country bluegrass folk" },
+      jazz:       { en: "Jazz & Blues", es: "Jazz y Blues", ids: [11, 2], terms: ["jazz classics", "blues classics"], arch: "jazz blues 78rpm swing" },
+      classical:  { en: "Classical", es: "Clásica", ids: [5], terms: ["classical piano orchestra"], arch: "classical piano symphony" },
+      metal:      { en: "Metal", es: "Metal", ids: [1153], terms: ["heavy metal hits"], arch: "heavy metal" },
+      indie:      { en: "Indie & Alternative", es: "Indie y Alternativo", ids: [20], terms: ["indie alternative hits"], arch: "indie alternative" },
+      reggae:     { en: "Reggae & Dancehall", es: "Reggae y Dancehall", ids: [24], terms: ["reggae dancehall hits"], arch: "reggae dub" },
+      afro:       { en: "Afrobeats & African", es: "Afrobeats y africana", ids: [], terms: ["afrobeats hits", "african music"], arch: "african highlife afrobeat" },
+      kpop:       { en: "K-Pop & J-Pop", es: "K-Pop y J-Pop", ids: [51, 27], terms: ["k-pop hits", "j-pop hits"], arch: "korean japanese pop" },
+      funk:       { en: "Funk & Disco", es: "Funk y Disco", ids: [], terms: ["funk classics", "disco classics"], arch: "funk disco soul" },
+      gospel:     { en: "Gospel & Christian", es: "Gospel y cristiana", ids: [22], terms: ["gospel christian worship"], arch: "gospel spiritual choir" },
+      soundtrack: { en: "Soundtracks & Scores", es: "Bandas sonoras", ids: [16], terms: ["movie soundtrack score"], arch: "film soundtrack score" }
+    };
+    function shuffle(a) { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+    function genreName(key) { const g = GENRES[key]; return g ? g[state.lang] || g.en : key; }
+    function renderGenreSelect() {
+      const sel = $("genreSelect");
+      const cur = sel.value;
+      sel.innerHTML = `<option value="">${t("genrePh")}</option>` +
+        Object.keys(GENRES).map(k => `<option value="${k}">${escapeHTML(genreName(k))}</option>`).join("");
+      sel.value = cur && GENRES[cur] ? cur : "";
+    }
+    function mapItunesItem(item, label) {
+      return {
+        id: `itunes_${item.trackId}`,
+        title: item.trackName,
+        artist: item.artistName,
+        cover: (item.artworkUrl100 || "").replace("100x100", "400x400"),
+        audioUrl: item.previewUrl,
+        source: label,
+        rate: 0.010
+      };
+    }
+    async function fetchJsonAny(url, ms = 9000) {
+      try {
+        const controller = new AbortController();
+        const timer = setTimeout(() => controller.abort(), ms);
+        try {
+          const res = await fetch(url, { signal: controller.signal, mode: "cors" });
+          if (!res.ok) throw new Error("HTTP " + res.status);
+          return await res.json();
+        } finally { clearTimeout(timer); }
+      } catch (_) {
+        return await loadItunesJsonp(url + (url.includes("?") ? "" : "?"));
+      }
+    }
+    // Real iTunes top-songs chart for a genre id -> playable previews, in chart order
+    async function loadItunesChart(genreId) {
+      const feed = await fetchJsonAny(`https://itunes.apple.com/us/rss/topsongs/limit=50/genre=${genreId}/json`);
+      const entries = (feed.feed && feed.feed.entry) || [];
+      const ids = entries.map(e => e.id && e.id.attributes && e.id.attributes["im:id"]).filter(Boolean);
+      if (!ids.length) return [];
+      const data = await fetchJsonAny(`https://itunes.apple.com/lookup?id=${ids.join(",")}&entity=song&country=US`);
+      const byId = new Map();
+      (data.results || []).forEach(it => { if (it.previewUrl && it.trackName && it.artistName) byId.set(String(it.trackId), it); });
+      return ids.filter(id => byId.has(id)).map((id, i) => mapItunesItem(byId.get(id), `iTunes Chart #${i + 1}`));
+    }
+    async function loadGenreTracks(key) {
+      const g = GENRES[key];
+      setSub("subConnecting");
+      let itunes = [];
+      const charts = await Promise.all(g.ids.map(id => loadItunesChart(id).catch(() => [])));
+      // interleave charts when a genre has more than one (e.g. K-Pop + J-Pop)
+      for (let i = 0; charts.some(c => i < c.length); i++) charts.forEach(c => { if (i < c.length) itunes.push(c[i]); });
+      if (itunes.length < 12) {
+        for (const term of g.terms) {
+          try { itunes = itunes.concat(await loadItunesTracks(term, 60)); } catch (_) {}
+        }
+      }
+      const seen = new Set();
+      itunes = shuffle(itunes.filter(tr => !seen.has(tr.id) && seen.add(tr.id))).slice(0, 24);
+      let archive = [];
+      try { archive = shuffle(await loadArchiveTracks(g.arch, 1 + Math.floor(Math.random() * 5))).slice(0, 12); } catch (_) {}
+      return itunes.concat(archive);
+    }
+    $("genreSelect").addEventListener("change", e => {
+      const v = e.target.value;
+      if (v) switchFeed("genre:" + v);
+    });
+
     // 2. FETCH EXTENDED PUBLIC-DOMAIN MUSIC FROM INTERNET ARCHIVE
-    async function loadArchiveTracks(query = "jazz vinyl") {
+    async function loadArchiveTracks(query = "jazz vinyl", page = 1) {
       setSub("subDigging");
       const q = `(${query}) AND mediatype:audio AND format:"VBR MP3"`;
-      const searchUrl = `https://archive.org/advancedsearch.php?q=${encodeURIComponent(q)}&fl[]=identifier,title,creator&rows=12&page=1&output=json`;
+      const searchUrl = `https://archive.org/advancedsearch.php?q=${encodeURIComponent(q)}&fl[]=identifier,title,creator&rows=12&page=${page}&output=json`;
       const res = await fetch(searchUrl);
       const data = await res.json();
       const docs = data?.response?.docs || [];
@@ -2041,11 +2149,22 @@
 
     // 5. NAVIGATION & HYBRID SEARCH (ITUNES + ARCHIVE.ORG)
     async function switchFeed(feedType) {
+      { const gs = $("genreSelect"); if (gs) gs.value = feedType.startsWith("genre:") && GENRES[feedType.slice(6)] ? feedType.slice(6) : ""; }
       document.querySelectorAll(".nav-btn").forEach(b => b.classList.toggle("active", b.dataset.feed === feedType));
-      if (feedType === "hits") {
+      if (feedType.startsWith("genre:")) {
+        const key = feedType.slice(6);
+        setHeading("headGenre", { genreKey: key });
+        try {
+          renderTracks(await loadGenreTracks(key), "subEmptyApple");
+        } catch (error) {
+          state.tracks = [];
+          $("tracksGrid").innerHTML = "";
+          setSub("subItunesFail", errMsgVars(error));
+        }
+      } else if (feedType === "hits") {
         setHeading("headHits");
         try {
-          const tracks = await loadItunesTracks("top pop songs");
+          const tracks = shuffle(await loadItunesTracks("top pop songs", 60)).slice(0, 30);
           renderTracks(tracks, "subEmptyApple");
         } catch (error) {
           state.tracks = [];
@@ -2055,7 +2174,7 @@
       } else if (feedType === "electronic") {
         setHeading("headElec");
         try {
-          const tracks = await loadItunesTracks("electronic dance music");
+          const tracks = shuffle(await loadItunesTracks("electronic dance music", 60)).slice(0, 30);
           renderTracks(tracks, "subEmptyElec");
         } catch (error) {
           state.tracks = [];
@@ -2070,7 +2189,7 @@
         renderTracks(await loadArchiveTracks("classical piano symphony"));
       } else if (feedType === "archive_live") {
         setHeading("headLive");
-        renderTracks(await loadArchiveTracks("live concert acoustic"));
+        renderTracks(shuffle(await loadArchiveTracks("live concert acoustic", 1 + Math.floor(Math.random() * 5))));
       }
     }
 
@@ -2177,6 +2296,7 @@
       $("langToggle").setAttribute("aria-pressed", state.lang === "es" ? "true" : "false");
       i18nApply();
       applyUserUI();
+      renderGenreSelect();
       renderHeading();
       renderSub();
       renderRate();
