@@ -1828,7 +1828,7 @@
     function isPhone() { return /Android|iPhone|iPad|iPod/i.test(navigator.userAgent) || (navigator.maxTouchPoints > 1 && /Mac/i.test(navigator.platform)); }
     function shareTrackOnWhatsApp(tr) {
       const link = `${KIKU_URL}?q=${encodeURIComponent(`${tr.title} ${tr.artist}`.slice(0, 120))}`;
-      const text = `🎧 ${tr.title} — ${tr.artist}\nGET PAID TO LISTEN on KIKU 👇\n${link}`;
+      const text = `${tr.title} — ${tr.artist}\nGET PAID TO LISTEN on KIKU 👇\n${link}`;
       if (isPhone()) window.location.href = `whatsapp://send?text=${encodeURIComponent(text)}`;
       else window.open(`https://web.whatsapp.com/send?text=${encodeURIComponent(text)}`, "_blank", "noopener");
     }
