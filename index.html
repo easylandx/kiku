@@ -1266,6 +1266,7 @@
       <p><span data-i18n="redBal">Demo balance (no cash value):</span> <strong style="color:var(--green);" id="redeemAvailableText">€1.500</strong></p>
       <p style="margin-top:4px;"><span data-i18n="totalEarnedLbl">Total earned (all time):</span> <strong style="color:#FDE68A;" id="redeemTotalText"></strong></p>
       <p style="margin-top:4px;"><span data-i18n="totalRedeemedLbl">Total redeemed (all time):</span> <strong style="color:#FDBA74;" id="redeemedTotalText"></strong></p>
+      <p id="storageWarn" hidden style="margin-top:6px;color:#FCA5A5;font-size:0.8rem;" data-i18n="storageWarn">⚠ This view can't save your balance. Open KIKU in your normal browser at easylandx.github.io/kiku/ to keep it.</p>
 
       <div class="method-tabs" id="methodTabs">
         <button class="method-tab active" data-method="card" data-i18n="mCard">Credit Card</button>
@@ -1313,19 +1314,69 @@
       }
     };
 
+    // WALLET STORAGE: saved in three places (localStorage, a cookie and IndexedDB)
+    // so it survives browsers or views that block or clear one of them.
+    function cookieGet() { try { const m = document.cookie.match(/(?:^|;\s*)kiku_w=([^;]*)/); return m ? decodeURIComponent(m[1]) : null; } catch (_) { return null; } }
+    function cookieSet(v) { try { document.cookie = `kiku_w=${encodeURIComponent(v)}; max-age=31536000; path=/; SameSite=Lax${location.protocol === "https:" ? "; Secure" : ""}`; } catch (_) {} }
+    function parseWallet(str) {
+      if (!str) return null;
+      const p = String(str).split("|").map(parseFloat);
+      if (p.length < 4 || p.some(x => !isFinite(x))) return null;
+      return { bal: p[0], total: p[1], redeemed: p[2], ts: p[3] };
+    }
+    function readLS() {
+      const b = parseFloat(safeStorage.get("kiku_bal", ""));
+      if (!isFinite(b)) return null;
+      let tt = parseFloat(safeStorage.get("kiku_total", ""));
+      if (!isFinite(tt)) tt = b;
+      return { bal: b, total: tt, redeemed: parseFloat(safeStorage.get("kiku_redeemed", "0")) || 0, ts: parseFloat(safeStorage.get("kiku_ts", "0")) || 0 };
+    }
+    function readWalletSync() {
+      const c = [readLS(), parseWallet(cookieGet())].filter(Boolean);
+      if (!c.length) return null;
+      return c.sort((a, b) => (b.ts - a.ts) || (b.total - a.total))[0];
+    }
+    const walletDB = {
+      open() {
+        return new Promise(res => {
+          try {
+            const rq = indexedDB.open("kiku", 1);
+            rq.onupgradeneeded = () => rq.result.createObjectStore("kv");
+            rq.onsuccess = () => res(rq.result);
+            rq.onerror = () => res(null);
+            rq.onblocked = () => res(null);
+          } catch (_) { res(null); }
+        });
+      },
+      async get() {
+        const db = await this.open(); if (!db) return null;
+        return new Promise(res => {
+          try { const rq = db.transaction("kv").objectStore("kv").get("wallet"); rq.onsuccess = () => res(parseWallet(rq.result)); rq.onerror = () => res(null); }
+          catch (_) { res(null); }
+        });
+      },
+      async set(v) {
+        const db = await this.open(); if (!db) return;
+        try { db.transaction("kv", "readwrite").objectStore("kv").put(v, "wallet"); } catch (_) {}
+      }
+    };
+    const storageProbe = (() => {
+      safeStorage.set("kiku_probe", "1");
+      const ls = safeStorage.get("kiku_probe", null) === "1";
+      cookieSet(cookieGet() || "");
+      return { ls, ok: ls || !!cookieGet() };
+    })();
+    const wallet0 = readWalletSync();
+
     const state = {
+      walletTs: wallet0 ? wallet0.ts : 0,
       userName: safeStorage.get("kiku_user", "Listener") || "Listener",
       currency: safeStorage.get("kiku_curr", "€") || "€",
       workerUrl: safeStorage.get("kiku_worker", DEFAULT_WORKER_URL) || DEFAULT_WORKER_URL,
-      balance: parseFloat(safeStorage.get("kiku_bal", "1.50") || "1.50"),
+      balance: wallet0 ? wallet0.bal : 1.5,
       sessionEarned: 0,
-      totalRedeemed: (() => { const v = parseFloat(safeStorage.get("kiku_redeemed", "0")); return isFinite(v) ? v : 0; })(),
-      totalEarned: (() => {
-        const saved = parseFloat(safeStorage.get("kiku_total", ""));
-        if (isFinite(saved)) return saved;
-        const bal = parseFloat(safeStorage.get("kiku_bal", "1.50") || "1.50");
-        return isFinite(bal) ? bal : 0;
-      })(),
+      totalRedeemed: wallet0 ? wallet0.redeemed : 0,
+      totalEarned: wallet0 ? wallet0.total : 1.5,
       tracks: [],
       currentIndex: -1,
       isPlaying: false,
@@ -1367,6 +1418,7 @@
         totalEarned: "Total earned: {m}",
         totalEarnedLbl: "Total earned (all time):",
         totalRedeemedLbl: "Total redeemed (all time):",
+        storageWarn: "⚠ This view can't save your balance. Open KIKU in your normal browser at easylandx.github.io/kiku/ to keep it.",
         navPop: "🎤 Pop",
         navJazz: "🎷 Jazz",
         navLofi: "🎻 Classical",
@@ -1483,6 +1535,7 @@
         totalEarned: "Total ganado: {m}",
         totalEarnedLbl: "Total ganado (histórico):",
         totalRedeemedLbl: "Total canjeado (histórico):",
+        storageWarn: "⚠ Esta vista no puede guardar tu saldo. Abre KIKU en tu navegador normal en easylandx.github.io/kiku/ para conservarlo.",
         navPop: "🎤 Pop",
         navJazz: "🎷 Jazz",
         navLofi: "🎻 Clásica",
@@ -1644,20 +1697,34 @@
       $("walletBalance").textContent = fmtMoney(state.balance);
       $("redeemAvailableText").textContent = fmtMoney(state.balance);
       $("sessionEarnedText").textContent = t("session", { m: fmtMoney(state.sessionEarned) });
-      $("walletTotal").textContent = t("totalEarned", { m: fmtMoney(state.totalEarned) });
+      $("walletTotal").textContent = t("totalEarned", { m: fmtMoney(state.totalEarned) }) + ($("walletTotal").dataset.blocked ? " ⚠" : "");
       $("redeemTotalText").textContent = fmtMoney(state.totalEarned);
       $("redeemedTotalText").textContent = fmtMoney(state.totalRedeemed);
       saveWallet();
     }
-    function saveWallet() {
+    let lastDeepSave = 0;
+    // Nothing is written until the saved wallet has been loaded from every store,
+    // otherwise the start-up defaults could overwrite the real saved numbers.
+    let walletReady = false, walletPendingSave = false;
+    function saveWallet(force) {
+      if (!walletReady) { if (force) walletPendingSave = true; return; }
+      const now = Date.now();
+      state.walletTs = now;
       safeStorage.set("kiku_bal", state.balance.toFixed(4));
       safeStorage.set("kiku_total", state.totalEarned.toFixed(4));
       safeStorage.set("kiku_redeemed", state.totalRedeemed.toFixed(4));
+      safeStorage.set("kiku_ts", String(now));
+      if (force || now - lastDeepSave > 2000) {
+        lastDeepSave = now;
+        const packed = [state.balance.toFixed(4), state.totalEarned.toFixed(4), state.totalRedeemed.toFixed(4), now].join("|");
+        cookieSet(packed);
+        walletDB.set(packed);
+      }
     }
     // Keep the wallet saved when the app is closed or sent to the background,
     // ask the browser not to evict it, and sync other open KIKU tabs.
-    addEventListener("pagehide", saveWallet);
-    document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden") saveWallet(); });
+    addEventListener("pagehide", () => saveWallet(true));
+    document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden") saveWallet(true); });
     try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist(); } catch (_) {}
     addEventListener("storage", e => {
       if (e.key === "kiku_bal" || e.key === "kiku_total" || e.key === "kiku_redeemed") {
@@ -2359,6 +2426,7 @@
       state.balance -= amt;
       state.totalRedeemed += amt;
       updateWalletUI();
+      saveWallet(true);
       const rv = { amt: fmtMoney(amt), method: state.selectedMethod.toUpperCase() };
       setRedeemFeedback("redOk", rv, "var(--green)");
       appendChatMessage("KIKU Treasury", "", "ai", { textKey: "treasury", vars: Object.assign({ name: displayName() }, rv) });
@@ -2391,6 +2459,28 @@
       safeStorage.set("kiku_lang", state.lang);
       applyLang();
     });
+
+    // Restore from IndexedDB if it holds a newer wallet than localStorage/cookie
+    const walletLoadTs = state.walletTs;
+    function finishWalletLoad(w) {
+      if (walletReady) return;
+      if (w) {
+        if (w.ts > walletLoadTs && state.sessionEarned === 0 && !walletPendingSave) state.balance = w.bal;
+        // totals only ever grow, so the highest value is always the right one
+        state.totalEarned = Math.max(state.totalEarned, w.total);
+        state.totalRedeemed = Math.max(state.totalRedeemed, w.redeemed);
+      }
+      walletReady = true;
+      walletPendingSave = false;
+      updateWalletUI();
+      saveWallet(true);
+    }
+    walletDB.get().then(finishWalletLoad, () => finishWalletLoad(null));
+    setTimeout(() => finishWalletLoad(null), 2000);
+    if (!storageProbe.ok) {
+      $("walletTotal").dataset.blocked = "1";
+      $("storageWarn").hidden = false;
+    }
 
     // INITIALIZE APP
     state.earnStatusKey = "standby";
