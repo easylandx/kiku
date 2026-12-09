@@ -1102,7 +1102,7 @@
       <div class="wallet-pill" id="openRedeemBtn" title="Open Wallet & Payouts" data-i18n-title="walletTitle">
         <div>
           <div class="wallet-amount" id="walletBalance">€1.500</div>
-          <div class="wallet-rate" id="walletRateLabel">+€0.008 / sec active</div>
+          <div class="wallet-rate" id="walletRateLabel">+$0.60 / min active</div>
           <div class="wallet-total" id="walletTotal"></div>
         </div>
         <button class="btn-redeem" data-i18n="redeem">Redeem</button>
@@ -1414,7 +1414,7 @@
         searchPh: "Search iTunes hits, artists, or Archive.org vinyl...",
         search: "Search",
         walletTitle: "Open Wallet & Payouts",
-        rate: "+{c}{r} / sec active",
+        rate: "+{c}{r} / min active",
         redeem: "Redeem",
         profileTitle: "Customize Listener Profile",
         listener: "Listener",
@@ -1454,7 +1454,7 @@
         next: "Next",
         standby: "● STANDBY — PRESS PLAY FOR DEMO",
         blocked: "⚠ STREAM BLOCKED — TRY NEXT TRACK",
-        demoLive: "● DEMO +{c}{r}/SEC",
+        demoLive: "● DEMO +{c}{r}/MIN",
         paused: "❚❚ PAUSED — DEMO CREDITS PAUSED",
         session: "Session demo credits: {m}",
         live: "LIVE",
@@ -1534,7 +1534,7 @@
         searchPh: "Busca éxitos de iTunes, artistas o vinilos de Archive.org...",
         search: "Buscar",
         walletTitle: "Abrir cartera y pagos",
-        rate: "+{c}{r} / seg activo",
+        rate: "+{c}{r} / min activo",
         redeem: "Canjear",
         profileTitle: "Personalizar perfil de oyente",
         listener: "Oyente",
@@ -1574,7 +1574,7 @@
         next: "Siguiente",
         standby: "● EN ESPERA — PULSA PLAY PARA LA DEMO",
         blocked: "⚠ STREAM BLOQUEADO — PRUEBA LA SIGUIENTE",
-        demoLive: "● DEMO +{c}{r}/SEG",
+        demoLive: "● DEMO +{c}{r}/MIN",
         paused: "❚❚ EN PAUSA — CRÉDITOS DEMO EN PAUSA",
         session: "Créditos demo de la sesión: {m}",
         live: "EN VIVO",
@@ -2010,7 +2010,7 @@
         card.innerHTML = `
           <div class="cover-wrap">
             <img src="${escapeHTML(tr.cover)}" alt="" loading="lazy" onerror="this.src='data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22200%22 height=%22200%22%3E%3Crect width=%22200%22 height=%22200%22 fill=%22%231e1e28%22/%3E%3Ctext x=%2250%25%22 y=%2252%25%22 text-anchor=%22middle%22 fill=%22%231ed760%22 font-size=%2242%22%3E♫%3C/text%3E%3C/svg%3E'" />
-            <span class="payout-tag">+${state.currency}${fmtNum(tr.rate * state.multiplier, 2)}/s</span>
+            <span class="payout-tag">+${state.currency}${fmtNum(tr.rate * state.multiplier * 60, 2)}/min</span>
             <button class="play-fab">${idx === state.currentIndex && state.isPlaying ? "❚❚" : "▶"}</button>
           </div>
           <div class="track-title">${escapeHTML(tr.title)}</div>
@@ -2055,9 +2055,9 @@
       renderRate();
       renderEarnStatus();
     }
-    function effRate() { return fmtNum(state.baseRatePerSec * state.multiplier, 2); }
+    function effRate() { return fmtNum(state.baseRatePerSec * state.multiplier * 60, 2); }
     function renderRate() {
-      const r = state.currentIndex < 0 ? fmtNum(0.008, 2) : effRate();
+      const r = effRate();
       $("walletRateLabel").textContent = t("rate", { c: state.currency, r });
     }
     function renderEarnStatus() {
