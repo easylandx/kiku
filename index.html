@@ -138,6 +138,14 @@
       transition: transform 0.15s;
     }
     .wallet-pill:hover { transform: translateY(-1px); }
+    .time-pill {
+      display: flex; flex-direction: column; justify-content: center;
+      background: rgba(253, 230, 138, 0.10);
+      border: 1px solid rgba(253, 230, 138, 0.40);
+      padding: 6px 14px; border-radius: 18px; white-space: nowrap;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.7rem; font-weight: 700; color: #FDE68A; line-height: 1.35;
+    }
     .brand-link { display: flex; align-items: center; gap: 12px; color: inherit; text-decoration: none; }
     .wallet-total { font-size: 0.66rem; color: #FDE68A; font-weight: 700; white-space: nowrap; }
     .wallet-amount {
@@ -1007,6 +1015,7 @@
       .search-wrap { order: 3; flex: 1 1 100%; max-width: none; }
       .header-actions { gap: 8px; margin-left: auto; }
       .wallet-pill { padding: 5px 10px; gap: 8px; }
+      .time-pill { padding: 4px 8px; font-size: 0.62rem; }
       .wallet-rate { display: none; }
       .user-chip span { display: none; }
       .user-chip { padding: 4px; }
@@ -1079,6 +1088,11 @@
     </div>
 
     <div class="header-actions">
+      <div class="time-pill" id="timePill" title="Listening time">
+        <div id="timeSessionText">Session: 0:00</div>
+        <div id="timeTotalText">Total time: 0:00</div>
+      </div>
+
       <div class="wallet-pill" id="openRedeemBtn" title="Open Wallet & Payouts" data-i18n-title="walletTitle">
         <div>
           <div class="wallet-amount" id="walletBalance">€1.500</div>
@@ -1322,14 +1336,14 @@
       if (!str) return null;
       const p = String(str).split("|").map(parseFloat);
       if (p.length < 4 || p.some(x => !isFinite(x))) return null;
-      return { bal: p[0], total: p[1], redeemed: p[2], ts: p[3] };
+      return { bal: p[0], total: p[1], redeemed: p[2], ts: p[3], secs: p[4] || 0 };
     }
     function readLS() {
       const b = parseFloat(safeStorage.get("kiku_bal", ""));
       if (!isFinite(b)) return null;
       let tt = parseFloat(safeStorage.get("kiku_total", ""));
       if (!isFinite(tt)) tt = b;
-      return { bal: b, total: tt, redeemed: parseFloat(safeStorage.get("kiku_redeemed", "0")) || 0, ts: parseFloat(safeStorage.get("kiku_ts", "0")) || 0 };
+      return { bal: b, total: tt, redeemed: parseFloat(safeStorage.get("kiku_redeemed", "0")) || 0, ts: parseFloat(safeStorage.get("kiku_ts", "0")) || 0, secs: parseFloat(safeStorage.get("kiku_secs", "0")) || 0 };
     }
     function readWalletSync() {
       const c = [readLS(), parseWallet(cookieGet())].filter(Boolean);
@@ -1376,6 +1390,8 @@
       balance: wallet0 ? wallet0.bal : 1.5,
       sessionEarned: 0,
       totalRedeemed: wallet0 ? wallet0.redeemed : 0,
+      totalSecs: wallet0 ? wallet0.secs : 0,
+      sessionSecs: 0,
       totalEarned: wallet0 ? wallet0.total : 1.5,
       tracks: [],
       currentIndex: -1,
@@ -1418,6 +1434,9 @@
         totalEarned: "Total earned: {m}",
         totalEarnedLbl: "Total earned (all time):",
         totalRedeemedLbl: "Total redeemed (all time):",
+        timeSession: "Session: {t}",
+        timeTotal: "Total time: {t}",
+        timeTitle: "Listening time",
         storageWarn: "⚠ This view can't save your balance. Open KIKU in your normal browser at easylandx.github.io/kiku/ to keep it.",
         navPop: "🎤 Pop",
         navJazz: "🎷 Jazz",
@@ -1535,6 +1554,9 @@
         totalEarned: "Total ganado: {m}",
         totalEarnedLbl: "Total ganado (histórico):",
         totalRedeemedLbl: "Total canjeado (histórico):",
+        timeSession: "Sesión: {t}",
+        timeTotal: "Tiempo total: {t}",
+        timeTitle: "Tiempo de escucha",
         storageWarn: "⚠ Esta vista no puede guardar tu saldo. Abre KIKU en tu navegador normal en easylandx.github.io/kiku/ para conservarlo.",
         navPop: "🎤 Pop",
         navJazz: "🎷 Jazz",
@@ -1693,7 +1715,19 @@
       return `${state.currency}${val.toFixed(3)}`;
     }
 
+    function fmtDur(sec) {
+      sec = Math.floor(sec || 0);
+      const h = Math.floor(sec / 3600), m = Math.floor((sec % 3600) / 60), s = sec % 60;
+      const pad = n => String(n).padStart(2, "0");
+      return h > 0 ? `${h}:${pad(m)}:${pad(s)}` : `${m}:${pad(s)}`;
+    }
+    function updateTimeUI() {
+      $("timeSessionText").textContent = t("timeSession", { t: fmtDur(state.sessionSecs) });
+      $("timeTotalText").textContent = t("timeTotal", { t: fmtDur(state.totalSecs) });
+      $("timePill").title = t("timeTitle");
+    }
     function updateWalletUI() {
+      updateTimeUI();
       $("walletBalance").textContent = fmtMoney(state.balance);
       $("redeemAvailableText").textContent = fmtMoney(state.balance);
       $("sessionEarnedText").textContent = t("session", { m: fmtMoney(state.sessionEarned) });
@@ -1713,10 +1747,11 @@
       safeStorage.set("kiku_bal", state.balance.toFixed(4));
       safeStorage.set("kiku_total", state.totalEarned.toFixed(4));
       safeStorage.set("kiku_redeemed", state.totalRedeemed.toFixed(4));
+      safeStorage.set("kiku_secs", state.totalSecs.toFixed(1));
       safeStorage.set("kiku_ts", String(now));
       if (force || now - lastDeepSave > 2000) {
         lastDeepSave = now;
-        const packed = [state.balance.toFixed(4), state.totalEarned.toFixed(4), state.totalRedeemed.toFixed(4), now].join("|");
+        const packed = [state.balance.toFixed(4), state.totalEarned.toFixed(4), state.totalRedeemed.toFixed(4), now, state.totalSecs.toFixed(1)].join("|");
         cookieSet(packed);
         walletDB.set(packed);
       }
@@ -1727,11 +1762,14 @@
     document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden") saveWallet(true); });
     try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist(); } catch (_) {}
     addEventListener("storage", e => {
-      if (e.key === "kiku_bal" || e.key === "kiku_total" || e.key === "kiku_redeemed") {
+      if (e.key === "kiku_bal" || e.key === "kiku_total" || e.key === "kiku_redeemed" || e.key === "kiku_secs") {
         const b = parseFloat(safeStorage.get("kiku_bal", "")), tt = parseFloat(safeStorage.get("kiku_total", "")), r = parseFloat(safeStorage.get("kiku_redeemed", ""));
         if (isFinite(b)) state.balance = b;
         if (isFinite(tt)) state.totalEarned = tt;
         if (isFinite(r)) state.totalRedeemed = r;
+        const sc = parseFloat(safeStorage.get("kiku_secs", ""));
+        if (isFinite(sc)) state.totalSecs = Math.max(state.totalSecs, sc);
+        updateTimeUI();
         $("walletBalance").textContent = fmtMoney(state.balance);
         $("redeemAvailableText").textContent = fmtMoney(state.balance);
         $("walletTotal").textContent = t("totalEarned", { m: fmtMoney(state.totalEarned) });
@@ -2029,6 +2067,8 @@
         state.balance += tick;
         state.totalEarned += tick;
         state.sessionEarned += tick;
+        state.sessionSecs += 0.25;
+        state.totalSecs += 0.25;
         updateWalletUI();
       }
     }, 250);
@@ -2469,6 +2509,7 @@
         // totals only ever grow, so the highest value is always the right one
         state.totalEarned = Math.max(state.totalEarned, w.total);
         state.totalRedeemed = Math.max(state.totalRedeemed, w.redeemed);
+        state.totalSecs = Math.max(state.totalSecs, w.secs || 0);
       }
       walletReady = true;
       walletPendingSave = false;
