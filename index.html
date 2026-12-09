@@ -500,6 +500,7 @@
       gap: 16px;
     }
     .track-card {
+      scroll-margin: 100px 0;
       background: var(--bg-card);
       border: 1px solid var(--border);
       border-radius: 12px;
@@ -2044,6 +2045,13 @@
       });
     }
 
+    // Keep the card of the song that is playing in view (desktop feed and phone page).
+    function scrollToPlayingCard() {
+      requestAnimationFrame(() => {
+        const card = document.querySelector("#tracksGrid .track-card.playing");
+        if (card) card.scrollIntoView({ behavior: "smooth", block: "center" });
+      });
+    }
     function playTrack(idx) {
       const track = state.tracks[idx];
       if (!track) return;
@@ -2054,6 +2062,7 @@
         state.isPlaying = true;
         updatePlayerUI();
         renderTracks(state.tracks);
+        scrollToPlayingCard();
       }).catch(() => {
         state.earnStatusKey = "blocked"; renderEarnStatus();
       });
