@@ -138,6 +138,8 @@
       transition: transform 0.15s;
     }
     .wallet-pill:hover { transform: translateY(-1px); }
+    .brand-link { display: flex; align-items: center; gap: 12px; color: inherit; text-decoration: none; }
+    .wallet-total { font-size: 0.66rem; color: #FDE68A; font-weight: 700; white-space: nowrap; }
     .wallet-amount {
       font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
       font-weight: 800;
@@ -1014,6 +1016,7 @@
     }
     @media (max-width: 520px) {
       .brand { gap: 8px; min-width: 0; flex: 0 1 auto; }
+      .brand-link { gap: 8px; }
       .brand .mk { width: 38px; height: 38px; flex: 0 0 auto; }
       .brand span.jp { display: block; white-space: normal; font-size: 0.66rem; line-height: 1.15; letter-spacing: 0.04em; max-width: 64px; }
       .header-actions { min-width: 0; flex-shrink: 1; }
@@ -1064,8 +1067,10 @@
   <!-- TOP HEADER -->
   <header>
     <div class="brand">
-      <img class="mk" src="icon-192.png" alt="KIKU" width="48" height="48" />
-      <span class="jp" data-i18n="tagline">GET PAID TO LISTEN</span>
+      <a class="brand-link" href="https://easylandx.github.io/kiku/" aria-label="KIKU — GET PAID TO LISTEN">
+        <img class="mk" src="icon-192.png" alt="KIKU" width="48" height="48" />
+        <span class="jp" data-i18n="tagline">GET PAID TO LISTEN</span>
+      </a>
     </div>
 
     <div class="search-wrap">
@@ -1078,6 +1083,7 @@
         <div>
           <div class="wallet-amount" id="walletBalance">€1.500</div>
           <div class="wallet-rate" id="walletRateLabel">+€0.008 / sec active</div>
+          <div class="wallet-total" id="walletTotal"></div>
         </div>
         <button class="btn-redeem" data-i18n="redeem">Redeem</button>
       </div>
@@ -1258,6 +1264,7 @@
       <button class="modal-close" data-close="redeemModal">✕</button>
       <h2 data-i18n="redH">Redeem Attention Balance</h2>
       <p><span data-i18n="redBal">Demo balance (no cash value):</span> <strong style="color:var(--green);" id="redeemAvailableText">€1.500</strong></p>
+      <p style="margin-top:4px;"><span data-i18n="totalEarnedLbl">Total earned (all time):</span> <strong style="color:#FDE68A;" id="redeemTotalText"></strong></p>
 
       <div class="method-tabs" id="methodTabs">
         <button class="method-tab active" data-method="card" data-i18n="mCard">Credit Card</button>
@@ -1311,6 +1318,12 @@
       workerUrl: safeStorage.get("kiku_worker", DEFAULT_WORKER_URL) || DEFAULT_WORKER_URL,
       balance: parseFloat(safeStorage.get("kiku_bal", "1.50") || "1.50"),
       sessionEarned: 0,
+      totalEarned: (() => {
+        const saved = parseFloat(safeStorage.get("kiku_total", ""));
+        if (isFinite(saved)) return saved;
+        const bal = parseFloat(safeStorage.get("kiku_bal", "1.50") || "1.50");
+        return isFinite(bal) ? bal : 0;
+      })(),
       tracks: [],
       currentIndex: -1,
       isPlaying: false,
@@ -1348,6 +1361,9 @@
         navHits: "🔥 Latest Global Hits",
         navElec: "⚡ Electronic & Synth",
         shareWa: "Share",
+        shareMsg: "GET PAID TO LISTEN on KIKU 👇",
+        totalEarned: "Total earned: {m}",
+        totalEarnedLbl: "Total earned (all time):",
         navPop: "🎤 Pop",
         navJazz: "🎷 Jazz",
         navLofi: "🎻 Classical",
@@ -1460,6 +1476,9 @@
         navHits: "🔥 Últimos éxitos globales",
         navElec: "⚡ Electrónica y synth",
         shareWa: "Compartir",
+        shareMsg: "COBRA POR ESCUCHAR en KIKU 👇",
+        totalEarned: "Total ganado: {m}",
+        totalEarnedLbl: "Total ganado (histórico):",
         navPop: "🎤 Pop",
         navJazz: "🎷 Jazz",
         navLofi: "🎻 Clásica",
@@ -1618,7 +1637,10 @@
       $("walletBalance").textContent = fmtMoney(state.balance);
       $("redeemAvailableText").textContent = fmtMoney(state.balance);
       $("sessionEarnedText").textContent = t("session", { m: fmtMoney(state.sessionEarned) });
+      $("walletTotal").textContent = t("totalEarned", { m: fmtMoney(state.totalEarned) });
+      $("redeemTotalText").textContent = fmtMoney(state.totalEarned);
       safeStorage.set("kiku_bal", state.balance.toFixed(4));
+      safeStorage.set("kiku_total", state.totalEarned.toFixed(4));
     }
 
     function applyUserUI() {
@@ -1828,7 +1850,7 @@
     function isPhone() { return /Android|iPhone|iPad|iPod/i.test(navigator.userAgent) || (navigator.maxTouchPoints > 1 && /Mac/i.test(navigator.platform)); }
     function shareTrackOnWhatsApp(tr) {
       const link = `${KIKU_URL}?q=${encodeURIComponent(`${tr.title} ${tr.artist}`.slice(0, 120))}`;
-      const text = `${tr.title} — ${tr.artist}\nGET PAID TO LISTEN on KIKU 👇\n${link}`;
+      const text = `${tr.title} — ${tr.artist}\n${t("shareMsg")}\n${link}`;
       if (isPhone()) window.location.href = `whatsapp://send?text=${encodeURIComponent(text)}`;
       else window.open(`https://web.whatsapp.com/send?text=${encodeURIComponent(text)}`, "_blank", "noopener");
     }
@@ -1908,6 +1930,7 @@
       if (state.isPlaying && !audio.paused) {
         const tick = (state.baseRatePerSec * state.multiplier) / 4;
         state.balance += tick;
+        state.totalEarned += tick;
         state.sessionEarned += tick;
         updateWalletUI();
       }
@@ -2320,6 +2343,7 @@
       i18nApply();
       applyUserUI();
       renderGenreSelect();
+      updateWalletUI();
       renderHeading();
       renderSub();
       renderRate();
