@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>iTunes API test 2</title>
+<style>
+body{font-family:-apple-system,system-ui,sans-serif;margin:0;padding:20px 22px;background:#fbf6ea;color:#2b2416;line-height:1.5}
+h1{font-size:22px;margin:0 0 6px}
+button{font-size:17px;padding:12px 18px;border:0;border-radius:12px;background:#c9a24a;color:#fff;margin:12px 0}
+.row{background:#fff;border-radius:12px;padding:12px 14px;margin:10px 0;box-shadow:0 1px 4px #0001}
+.ok{color:#1a7f37;font-weight:700}.bad{color:#c62828;font-weight:700}
+pre{white-space:pre-wrap;word-break:break-word;font-size:12px;margin:6px 0 0}
+</style></head><body>
+<h1>iTunes API test 2</h1>
+<p>Tap the button, wait until "Done" appears at the bottom, then send me a screenshot (scroll if needed).</p>
+<button id="go">Run test</button>
+<div id="out"></div>
+<script>
+const out=document.getElementById('out');
+function add(t,ok,d){const x=document.createElement('div');x.className='row';
+  x.innerHTML='<div>'+t+': <span class="'+(ok?'ok':'bad')+'">'+(ok?'OK':'FAILED')+'</span></div><pre></pre>';
+  x.querySelector('pre').textContent=d||'';out.appendChild(x);}
+function jsonp(url,opts={},ms=10000){
+  return new Promise((res,rej)=>{
+    const cb='cb_'+Date.now()+Math.floor(Math.random()*1e6);const s=document.createElement('script');
+    const t=setTimeout(()=>{clean();rej(new Error('timeout'))},ms);
+    function clean(){clearTimeout(t);s.remove();delete window[cb]}
+    window[cb]=d=>{clean();res(d)};
+    s.onerror=()=>{clean();rej(new Error('script load error'))};
+    if(opts.noref) s.referrerPolicy='no-referrer';
+    s.src=url+'&callback='+cb;document.head.appendChild(s);
+  });
+}
+async function run(){
+  out.innerHTML='';
+  const base='https://itunes.apple.com/search?term=dire+straits&media=music&entity=song&country=US&limit=3';
+  const fresh=()=>base+'&_='+Date.now();
+  const tests=[
+   ['A. fetch (normal)',async()=>{const r=await fetch(fresh());return 'HTTP '+r.status}],
+   ['B. fetch no-referrer, no cookies',async()=>{const r=await fetch(fresh(),{referrerPolicy:'no-referrer',credentials:'omit'});return 'HTTP '+r.status}],
+   ['C. fetch no-cors (only checks reachability)',async()=>{const r=await fetch(fresh(),{mode:'no-cors'});return 'type: '+r.type}],
+   ['D. JSONP (normal)',async()=>{const d=await jsonp(fresh());return 'results: '+(d.results||[]).length}],
+   ['E. JSONP no-referrer',async()=>{const d=await jsonp(fresh(),{noref:true});return 'results: '+(d.results||[]).length}],
+   ['F. Worker proxy',async()=>{const r=await fetch('https://kiku.paniaguai.workers.dev/itunes?u='+encodeURIComponent(fresh()));
+      return 'HTTP '+r.status+' source: '+(r.headers.get('X-KIKU-Source')||'apple')}]
+  ];
+  for(const [name,fn] of tests){
+    try{add(name,true,await fn())}catch(e){add(name,false,e.name+': '+e.message)}
+  }
+  const d=document.createElement('p');d.textContent='Done';d.style.fontWeight='700';out.appendChild(d);
+}
+document.getElementById('go').onclick=run;
+</script></body></html>
