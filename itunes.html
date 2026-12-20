@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>iTunes API test</title>
+<style>
+body{font-family:-apple-system,system-ui,sans-serif;margin:0;padding:20px 22px;background:#fbf6ea;color:#2b2416;line-height:1.5}
+h1{font-size:22px;margin:0 0 6px}
+button{font-size:17px;padding:12px 18px;border:0;border-radius:12px;background:#c9a24a;color:#fff;margin:12px 0}
+.row{background:#fff;border-radius:12px;padding:12px 14px;margin:10px 0;box-shadow:0 1px 4px #0001}
+.ok{color:#1a7f37;font-weight:700}.bad{color:#c62828;font-weight:700}
+pre{white-space:pre-wrap;word-break:break-word;font-size:12px;margin:6px 0 0}
+</style></head><body>
+<h1>iTunes API test</h1>
+<p>Tap the button and send me a screenshot of the results.</p>
+<button id="go">Run test</button>
+<div id="out"></div>
+<script>
+const out=document.getElementById('out');
+function add(title,ok,detail){
+  const d=document.createElement('div');d.className='row';
+  d.innerHTML='<div>'+title+': <span class="'+(ok?'ok':'bad')+'">'+(ok?'OK':'FAILED')+'</span></div><pre></pre>';
+  d.querySelector('pre').textContent=detail||'';out.appendChild(d);
+}
+function jsonp(url,ms=10000){
+  return new Promise((res,rej)=>{
+    const cb='cb_'+Date.now();const s=document.createElement('script');
+    const t=setTimeout(()=>{clean();rej(new Error('timeout'))},ms);
+    function clean(){clearTimeout(t);s.remove();delete window[cb]}
+    window[cb]=d=>{clean();res(d)};
+    s.onerror=()=>{clean();rej(new Error('script load blocked or error'))};
+    s.src=url+'&callback='+cb;document.head.appendChild(s);
+  });
+}
+async function run(){
+  out.innerHTML='';
+  const info='Page: '+location.href+'\nStandalone app: '+(navigator.standalone===true||matchMedia('(display-mode: standalone)').matches)+'\nOnline: '+navigator.onLine+'\nUA: '+navigator.userAgent;
+  add('Environment',true,info);
+  const url='https://itunes.apple.com/search?term=dire+straits&media=music&entity=song&country=US&limit=3';
+  try{
+    const r=await fetch(url,{mode:'cors'});
+    const txt=await r.text();
+    add('1. fetch iTunes search',r.ok,'HTTP '+r.status+'\n'+txt.slice(0,200));
+  }catch(e){add('1. fetch iTunes search',false,e.name+': '+e.message)}
+  try{
+    const d=await jsonp(url);
+    add('2. JSONP iTunes search',true,'Results: '+(d.results||[]).length);
+  }catch(e){add('2. JSONP iTunes search',false,e.message)}
+  try{
+    const r=await fetch('https://itunes.apple.com/us/rss/topsongs/limit=5/genre=14/json');
+    add('3. fetch iTunes top charts',r.ok,'HTTP '+r.status);
+  }catch(e){add('3. fetch iTunes top charts',false,e.name+': '+e.message)}
+  try{
+    const r=await fetch('https://archive.org/advancedsearch.php?q=jazz&rows=1&output=json');
+    add('4. fetch Archive.org (control)',r.ok,'HTTP '+r.status);
+  }catch(e){add('4. fetch Archive.org (control)',false,e.name+': '+e.message)}
+  try{
+    const r=await fetch('https://kiku.paniaguai.workers.dev/');
+    add('5. Your Cloudflare Worker',r.ok||r.status<500,'HTTP '+r.status);
+  }catch(e){add('5. Your Cloudflare Worker',false,e.name+': '+e.message)}
+}
+document.getElementById('go').onclick=run;
+</script></body></html>
