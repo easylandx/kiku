@@ -1841,6 +1841,7 @@
     // Apple JSON loader: direct fetch -> Cloudflare Worker proxy (/itunes) -> JSONP.
     // The last good answer is cached so the phone still shows music if Apple refuses it.
     const appleMemCache = new Map();
+    let appleDirectBlocked = false;   // set when this device can't call Apple directly but the Worker can
     async function fetchWithTimeout(url, ms) {
       const controller = new AbortController();
       const timer = setTimeout(() => controller.abort(), ms);
@@ -1853,14 +1854,19 @@
     async function appleJson(url, ms = 9000, strict = false) {
       const key = "kiku_apple_" + url;
       let data = null;
-      try { data = await fetchWithTimeout(url, ms); } catch (_) {}
-      if (!data && !strict) {
-        try {
-          const base = (state.workerUrl || DEFAULT_WORKER_URL).replace(/\/+$/, "");
-          if (base) data = await fetchWithTimeout(`${base}/itunes?u=${encodeURIComponent(url)}`, 12000);
-        } catch (_) {}
+      let directFailed = false;
+      if (!appleDirectBlocked) {
+        try { data = await fetchWithTimeout(url, ms); } catch (_) { directFailed = true; }
       }
       if (!data) {
+        try {
+          const base = (state.workerUrl || DEFAULT_WORKER_URL).replace(/\/+$/, "");
+          // strict = Apple only: the Worker must not substitute Deezer
+          if (base) data = await fetchWithTimeout(`${base}/itunes?u=${encodeURIComponent(url)}${strict ? "&strict=1" : ""}`, 12000);
+          if (data && directFailed) appleDirectBlocked = true;   // skip the doomed direct call next time
+        } catch (_) {}
+      }
+      if (!data && !appleDirectBlocked) {
         try { data = await loadItunesJsonp(url + (url.includes("?") ? "" : "?")); } catch (_) {}
       }
       if (data && (data.results || []).some(r => r && r.kikuSource)) return data;   // Deezer stand-in: use, but never cache
