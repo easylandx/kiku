@@ -1849,11 +1849,11 @@
         return await res.json();
       } finally { clearTimeout(timer); }
     }
-    async function appleJson(url, ms = 9000) {
+    async function appleJson(url, ms = 9000, strict = false) {
       const key = "kiku_apple_" + url;
       let data = null;
       try { data = await fetchWithTimeout(url, ms); } catch (_) {}
-      if (!data) {
+      if (!data && !strict) {
         try {
           const base = (state.workerUrl || DEFAULT_WORKER_URL).replace(/\/+$/, "");
           if (base) data = await fetchWithTimeout(`${base}/itunes?u=${encodeURIComponent(url)}`, 12000);
@@ -1862,6 +1862,7 @@
       if (!data) {
         try { data = await loadItunesJsonp(url + (url.includes("?") ? "" : "?")); } catch (_) {}
       }
+      if (data && (data.results || []).some(r => r && r.kikuSource)) return data;   // Deezer stand-in: use, but never cache
       if (data) {
         appleMemCache.set(key, data);
         try {
@@ -1882,10 +1883,10 @@
       throw Object.assign(new Error("unreachable"), { i18n: "errUnreach" });
     }
 
-    async function loadItunesTracks(term = "top pop songs", limit = 30) {
+    async function loadItunesTracks(term = "top pop songs", limit = 30, strict = false) {
       setSub("subConnecting");
       const url = `https://itunes.apple.com/search?term=${encodeURIComponent(term)}&media=music&entity=song&country=US&limit=${limit}`;
-      const data = await appleJson(url);
+      const data = await appleJson(url, 9000, strict);
 
       const tracks = (data.results || [])
         .filter(item => item.previewUrl && item.trackName && item.artistName)
@@ -1968,7 +1969,12 @@
       for (let i = 0; charts.some(c => i < c.length); i++) charts.forEach(c => { if (i < c.length) itunes.push(c[i]); });
       if (itunes.length < 12) {
         for (const term of g.terms) {
-          try { itunes = itunes.concat(await loadItunesTracks(term, 60)); } catch (_) {}
+          try { itunes = itunes.concat(await loadItunesTracks(term, 60, true)); } catch (_) {}
+        }
+        if (itunes.length < 12) {   // Apple refused: let the Worker's Deezer fallback fill in
+          for (const term of g.terms) {
+            try { itunes = itunes.concat(await loadItunesTracks(term, 60)); } catch (_) {}
+          }
         }
       }
       const seen = new Set();
@@ -2397,10 +2403,11 @@
       } else if (feedType === "hits") {
         setHeading("headHits");
         try {
-          let tracks;
-          try { tracks = shuffle(await loadItunesTracks("top pop songs", 60)).slice(0, 30); }
-          catch (_) { tracks = (await loadItunesChart(14)).slice(0, 30); }
-          if (!tracks.length) tracks = (await loadItunesChart(14)).slice(0, 30);
+          // Apple first (search, then real iTunes chart); Deezer only if Apple fails
+          let tracks = [];
+          try { tracks = shuffle(await loadItunesTracks("top pop songs", 60, true)).slice(0, 30); } catch (_) {}
+          if (!tracks.length) { try { tracks = (await loadItunesChart(14)).slice(0, 30); } catch (_) {} }
+          if (!tracks.length) tracks = shuffle(await loadItunesTracks("top pop songs", 60)).slice(0, 30);
           renderTracks(tracks, "subEmptyApple");
         } catch (error) {
           state.tracks = [];
@@ -2410,9 +2417,10 @@
       } else if (feedType === "electronic") {
         setHeading("headElec");
         try {
-          let tracks;
-          try { tracks = shuffle(await loadItunesTracks("electronic dance music", 60)).slice(0, 30); }
-          catch (_) { tracks = (await loadItunesChart(7)).slice(0, 30); }
+          let tracks = [];
+          try { tracks = shuffle(await loadItunesTracks("electronic dance music", 60, true)).slice(0, 30); } catch (_) {}
+          if (!tracks.length) { try { tracks = (await loadItunesChart(7)).slice(0, 30); } catch (_) {} }
+          if (!tracks.length) tracks = shuffle(await loadItunesTracks("electronic dance music", 60)).slice(0, 30);
           renderTracks(tracks, "subEmptyElec");
         } catch (error) {
           state.tracks = [];
