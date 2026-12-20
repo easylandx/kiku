@@ -1022,7 +1022,10 @@
 
     .sponsored-banner .ad-card:not(:has(.ad-img)) { display: block; min-height: 0; }
     @media (max-width: 980px) {
-      body { height: auto; min-height: 100vh; overflow: auto; padding-bottom: 92px; }
+      html { overflow-x: hidden; }
+      body { height: auto; min-height: 100vh; overflow: auto; overflow-x: hidden; max-width: 100%; padding-bottom: 92px; }
+      .tracks-grid { grid-template-columns: repeat(auto-fill, minmax(min(150px, 100%), 1fr)); }
+      .track-card { min-width: 0; }
       header { height: auto; flex-wrap: wrap; padding: 10px 14px; row-gap: 10px; position: sticky; top: 0; }
       .brand .mk { width: 42px; height: 42px; }
       .search-wrap { order: 3; flex: 1 1 100%; max-width: none; }
@@ -1893,7 +1896,7 @@
           cover: (item.artworkUrl100 || "").replace("100x100", "400x400"),
           audioUrl: item.previewUrl,
           link: item.trackViewUrl || "",
-          source: "iTunes 30s",
+          source: item.kikuSource || "iTunes 30s",
           rate: 0.010
         }));
       if (!tracks.length) {
