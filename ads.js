@@ -26,6 +26,31 @@ window.KikuAds = (() => {
     return null;
   }
 
+  // Home banner: a different theme (photo + copy angle) on each visit
+  const HOME_THEMES = [
+    { term: "vinyl record player", angle: "the warmth of vinyl" },
+    { term: "live music concert", angle: "the energy of live concerts" },
+    { term: "music studio headphones", angle: "private headphone listening" },
+    { term: "acoustic guitar", angle: "acoustic sounds" },
+    { term: "jazz saxophone", angle: "late-night jazz" },
+    { term: "piano keys", angle: "piano music" },
+    { term: "drum kit", angle: "rhythm and groove" },
+    { term: "analog synthesizer", angle: "electronic textures" },
+    { term: "cassette tape", angle: "nostalgic mixtapes" },
+    { term: "symphony orchestra", angle: "orchestral music" },
+    { term: "festival crowd music", angle: "festival nights" },
+    { term: "microphone stage", angle: "singers and stages" },
+    { term: "vintage radio", angle: "radio discoveries" },
+    { term: "choir singers", angle: "voices together" },
+    { term: "dj turntable", angle: "dance floors and DJs" },
+    { term: "guitar amplifier", angle: "loud guitars" },
+    { term: "violin", angle: "strings" },
+    { term: "street musician", angle: "street music" }
+  ];
+  function pickRandom(list) { return list[Math.floor(Math.random() * list.length)]; }
+  function lastGet(k) { try { return localStorage.getItem(k) || ""; } catch (_) { return ""; } }
+  function lastSet(k, v) { try { localStorage.setItem(k, String(v).slice(0, 200)); } catch (_) {} }
+
   const BAD_TITLE = /logo|\bmap\b|flag|coat of arms|diagram|poster|album|cover|screenshot|icon|signature|stamp|banknote|chart|sheet music|score|infographic|wordmark/i;
   const GOOD_URL = /\.(jpe?g|png|webp)(\?|$)/i;
   const imageCache = new Map();
@@ -112,40 +137,48 @@ window.KikuAds = (() => {
     throw new Error("Banner text was not valid JSON");
   }
 
-  async function searchCommons(term) {
-    if (imageCache.has(term)) return imageCache.get(term);
-    const endpoint = `https://commons.wikimedia.org/w/api.php?action=query&generator=search&gsrsearch=${encodeURIComponent(
-      "filetype:bitmap " + term
-    )}&gsrnamespace=6&gsrlimit=15&prop=imageinfo&iiprop=url|extmetadata&iiurlwidth=640&format=json&origin=*`;
-    const response = await fetchTimeout(endpoint, { headers: { "Accept": "application/json" } }, 10000);
-    if (!response.ok) return null;
-    const data = await response.json();
-    // Best match first: Commons returns an "index" rank that Object.values() would otherwise lose
-    const pages = Object.values(data?.query?.pages || {}).sort((a, b) => (a.index || 0) - (b.index || 0));
-    for (const page of pages) {
-      const info = page?.imageinfo?.[0];
-      const imageUrl = info?.thumburl || info?.url;
-      const title = String(page.title || "");
-      if (!imageUrl || !/^https:\/\//i.test(imageUrl) || !GOOD_URL.test(imageUrl)) continue;
-      if (BAD_TITLE.test(title)) continue;
-      const result = {
-        url: imageUrl,
-        title: title || "Wikimedia Commons image",
-        pageUrl: `https://commons.wikimedia.org/wiki/${encodeURIComponent((title || "").replace(/ /g, "_"))}`,
-        artist: String(info?.extmetadata?.Artist?.value || "").replace(/<[^>]*>/g, "").slice(0, 180),
-        license: String(info?.extmetadata?.LicenseShortName?.value || "").slice(0, 60)
-      };
-      imageCache.set(term, result);
-      return result;
+  async function searchCommons(term, pick = 1) {
+    let list = imageCache.get(term);
+    if (!list) {
+      const endpoint = `https://commons.wikimedia.org/w/api.php?action=query&generator=search&gsrsearch=${encodeURIComponent(
+        "filetype:bitmap " + term
+      )}&gsrnamespace=6&gsrlimit=20&prop=imageinfo&iiprop=url|extmetadata&iiurlwidth=640&format=json&origin=*`;
+      const response = await fetchTimeout(endpoint, { headers: { "Accept": "application/json" } }, 10000);
+      if (!response.ok) return null;
+      const data = await response.json();
+      // Best match first: Commons returns an "index" rank that Object.values() would otherwise lose
+      const pages = Object.values(data?.query?.pages || {}).sort((x, y) => (x.index || 0) - (y.index || 0));
+      list = [];
+      for (const page of pages) {
+        const info = page?.imageinfo?.[0];
+        const imageUrl = info?.thumburl || info?.url;
+        const title = String(page.title || "");
+        if (!imageUrl || !/^https:\/\//i.test(imageUrl) || !GOOD_URL.test(imageUrl)) continue;
+        if (BAD_TITLE.test(title)) continue;
+        list.push({
+          url: imageUrl,
+          title: title || "Wikimedia Commons image",
+          pageUrl: `https://commons.wikimedia.org/wiki/${encodeURIComponent((title || "").replace(/ /g, "_"))}`,
+          artist: String(info?.extmetadata?.Artist?.value || "").replace(/<[^>]*>/g, "").slice(0, 180),
+          license: String(info?.extmetadata?.LicenseShortName?.value || "").slice(0, 60)
+        });
+      }
+      imageCache.set(term, list);
     }
-    return null;
+    if (!list.length) return null;
+    // choose randomly among the best `pick` results, avoiding the photo shown last time
+    const last = lastGet("kiku_last_ad_img");
+    let pool = list.slice(0, Math.max(1, pick));
+    const fresh = pool.filter(x => x.title !== last);
+    if (fresh.length) pool = fresh;
+    return pickRandom(pool);
   }
 
-  async function fetchWikimediaImage(terms) {
+  async function fetchWikimediaImage(terms, pick = 1) {
     const list = [...new Set((Array.isArray(terms) ? terms : [terms]).filter(Boolean))];
     for (const term of list) {
       try {
-        const found = await searchCommons(term);
+        const found = await searchCommons(term, pick);
         if (found) return found;
       } catch (_) {
         // Try the next Wikimedia search phrase.
@@ -162,12 +195,27 @@ window.KikuAds = (() => {
 
   async function loadAds(workerUrl, context = "music, listening and audio culture", count = 1) {
     const lang = (navigator.language || "en").toLowerCase().startsWith("es") ? "es" : "en";
-    // Start the photo search for a confident genre/instrument match while the AI writes the text
-    const guess = guessPhotoTerm(context);
-    const guessImage = guess ? fetchWikimediaImage([guess]) : Promise.resolve(null);
+    const isHome = context === "music, listening and audio culture";
+    let theme = null;
+    let adContext = context;
+    let guess = guessPhotoTerm(context);
+    let pick = 3;                                   // searches: random among the 3 best matches
+    if (isHome) {
+      // no search yet: rotate themes, and never repeat the one from the previous visit
+      const lastTheme = lastGet("kiku_last_ad_theme");
+      const options = HOME_THEMES.filter(t => t.term !== lastTheme);
+      theme = pickRandom(options.length ? options : HOME_THEMES);
+      lastSet("kiku_last_ad_theme", theme.term);
+      adContext = `${context}. Angle for this banner: ${theme.angle}`;
+      guess = theme.term;
+      pick = 10;                                    // home: random among the 10 best matches
+    }
+    // Start the photo search while the AI writes the text
+    const guessImage = guess ? fetchWikimediaImage([guess], pick) : Promise.resolve(null);
     guessImage.catch(() => {});
-    const ad = await generateAdCopy(workerUrl, context, lang);
-    const image = (await guessImage) || (await fetchWikimediaImage([ad.query, ...shuffled(DEFAULT_IMAGE_QUERIES)]));
+    const ad = await generateAdCopy(workerUrl, adContext, lang);
+    const image = (await guessImage) || (await fetchWikimediaImage([ad.query, ...shuffled(DEFAULT_IMAGE_QUERIES)], pick));
+    if (image?.title) lastSet("kiku_last_ad_img", image.title);
     return [{
       ...ad,
       id: `kiku_ad_${Date.now()}`,
